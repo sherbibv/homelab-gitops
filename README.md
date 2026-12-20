@@ -1,4 +1,4 @@
-# Homelab Deployment
+# Homelab GitOps
 
 GitOps configuration for a Kubernetes homelab managed with Helm and Argo CD. This is a personal homelab configuration and reference implementation, not a turnkey installer for an arbitrary cluster.
 
