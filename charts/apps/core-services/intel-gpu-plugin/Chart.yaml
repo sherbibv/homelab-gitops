@@ -1,0 +1,6 @@
+apiVersion: v2
+name: intel-gpu-plugin
+description: Constrained Intel GPU device plugin with three shared allocations
+version: 0.1.0
+appVersion: "0.34.0"
+type: application

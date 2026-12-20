@@ -1,0 +1,14 @@
+image:
+  repository: ghcr.io/music-assistant/server
+  tag: "2.11.1"
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: music-assistant
+  tlsSecretName: music-assistant-tls
+service:
+  port: 8095
+persistence:
+  size: 1Gi
+  storageClass: manual
+  hostPath: /srv/appdata/media-services/music-assistant

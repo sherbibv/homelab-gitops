@@ -1,0 +1,19 @@
+namespace: media-management
+image: cglatot/pasta:3.1.0
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: pasta
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 80
+    externalPort: 80
+    protocol: TCP
+
+env:
+  TZ: Europe/Bucharest
+  WATCHSTATE_UID: 1000

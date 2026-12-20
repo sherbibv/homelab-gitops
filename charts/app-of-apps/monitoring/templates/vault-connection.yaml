@@ -1,0 +1,9 @@
+{{- if .Values.vaultAuth.enabled }}
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultConnection
+metadata:
+  name: vaultconnection-{{ .Values.namespace }}
+  namespace: {{ .Values.namespace }}
+spec:
+  address: {{ .Values.vaultAuth.url }}
+{{- end }}

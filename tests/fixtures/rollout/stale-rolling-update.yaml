@@ -1,0 +1,32 @@
+# Unsafe: Recreate next to the API server's defaulted rollingUpdate. A
+# client-side apply that only changes `type` leaves this object in place and the
+# API server rejects the sync.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fixture-stale-rolling-update
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-stale-rolling-update
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-stale-rolling-update
+    spec:
+      containers:
+      - name: app
+        image: example/app:1.0.0
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: fixture-config

@@ -1,0 +1,42 @@
+namespace: utility-services
+image:
+  repository: linuxserver/speedtest-tracker
+  tag: 1.15.3
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: speedtest
+  tlsSecretName: speedtest-tracker-tls
+
+service:
+  port: 80
+
+database:
+  host: mariadb-speedtest-tracker
+  port: 3306
+  name: speedtest_tracker
+  secretName: speedtest-tracker-vault
+  usernameKey: database-username
+  passwordKey: database-password
+  appKey: app-key
+
+application:
+  appTimeZone: UTC
+  displayTimeZone: UTC
+  schedule: "0 * * * *"
+
+persistence:
+  size: 5Gi
+  storageClass: manual
+  hostPath: /srv/appdata/utility-services/speedtest-tracker/config
+
+mariadb:
+  image: mariadb:13.1.2
+  # A major image bump rewrites the system tables; the entrypoint only runs
+  # mariadb-upgrade when this is set, otherwise startup aborts.
+  autoUpgrade: true
+  persistence:
+    size: 10Gi
+    storageClass: manual
+    hostPath: /srv/appdata/utility-services/speedtest-tracker/mariadb

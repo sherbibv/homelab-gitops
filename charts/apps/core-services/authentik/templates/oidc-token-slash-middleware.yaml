@@ -1,0 +1,12 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Release.Name }}-oidc-token-slash
+  namespace: {{ .Values.namespace }}
+spec:
+  # Some native OIDC clients omit the trailing slash on the discovered token
+  # endpoint. Authentik only accepts /application/o/token/; rewrite internally
+  # so the POST body and PKCE verifier survive.
+  replacePathRegex:
+    regex: ^/application/o/token$
+    replacement: /application/o/token/

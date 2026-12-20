@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vault-config
+description: Vault Secrets Operator connection and Kubernetes authentication.
+type: application
+version: 0.1.0

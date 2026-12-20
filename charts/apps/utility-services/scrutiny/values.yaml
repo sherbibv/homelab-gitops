@@ -1,0 +1,28 @@
+image:
+  repository: ghcr.io/starosdev/scrutiny
+  tag: 1.81.0-web
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: scrutiny
+  tlsSecretName: scrutiny-tls
+
+service:
+  port: 8080
+
+influxdb:
+  image: influxdb:2.10
+  servicePort: 8086
+
+storage:
+  storageClass: manual
+  config:
+    size: 10Gi
+    hostPath: /srv/appdata/utility-services/scrutiny/config
+  influxdb:
+    size: 20Gi
+    hostPath: /srv/appdata/utility-services/scrutiny/influxdb
+
+application:
+  timeZone: UTC

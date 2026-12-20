@@ -1,0 +1,12 @@
+apiVersion: networking.alm.homelab/v1
+kind: CertificateRequest
+metadata:
+  name: {{ .Release.Name }}-certificaterequest
+  namespace: {{ .Release.Namespace }}
+spec:
+  domainKey: {{ .Values.ingress.domainKey }}
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  subdomain: {{ .Values.ingress.subdomain }}
+  secretName: {{ .Values.ingress.tlsSecretName }}
+  issuerName: letsencrypt-cloudflare
+  issuerKind: ClusterIssuer

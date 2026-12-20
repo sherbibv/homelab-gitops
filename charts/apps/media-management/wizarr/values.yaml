@@ -1,0 +1,32 @@
+namespace: media-management
+
+image: ghcr.io/wizarrrr/wizarr:v2026.12.0
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: wizarr
+
+  publicDomain:
+    key: publicDomain
+    path: kv/data/domains
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 5690
+    externalPort: 5690
+    protocol: TCP
+resources:
+  limits:
+    memory: 512Mi
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/wizarr
+  volumes:
+  - name: data
+    subPath: data
+    podPath: /data
+    type: DirectoryOrCreate
+    readOnly: false
+  

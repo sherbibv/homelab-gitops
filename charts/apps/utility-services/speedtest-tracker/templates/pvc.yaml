@@ -1,0 +1,20 @@
+{{- $volumes := list
+  (dict "name" "config" "size" .Values.persistence.size "hostPath" .Values.persistence.hostPath "storageClass" .Values.persistence.storageClass)
+  (dict "name" "database" "size" .Values.mariadb.persistence.size "hostPath" .Values.mariadb.persistence.hostPath "storageClass" .Values.mariadb.persistence.storageClass)
+-}}
+{{- range $volumes }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pvc
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+spec:
+  storageClassName: {{ .storageClass }}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .size }}
+  volumeName: {{ $.Release.Name }}-{{ .name }}-pv
+{{- end }}

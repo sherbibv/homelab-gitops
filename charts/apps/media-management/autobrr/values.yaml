@@ -1,0 +1,28 @@
+namespace: media-management
+image: ghcr.io/autobrr/autobrr:v1.93.0
+# envSecret holds secrets; defaultEnv and env hold plain configuration.
+envSecret: ""
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: autobrr
+  tlsSecretName: autobrr-tls
+env: []
+ports:
+- name: http
+  port: 7474
+  protocol: TCP
+mounts:
+- name: config
+  path: /config
+defaultEnv:
+  - {name: TZ, value: Europe/Bucharest}
+storage:
+  appdataBasePath: /srv/appdata/media-management/autobrr
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

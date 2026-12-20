@@ -1,0 +1,248 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}
+  # hostNetwork pods hold the node's ports, so a surge cannot schedule: recreate instead
+  strategy:
+    type: Recreate
+  replicas: {{ if hasKey .Values "replicas" }}{{ .Values.replicas }}{{ else }}1{{ end }}
+  revisionHistoryLimit: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/frigate-config: {{ printf "%s%s" (.Files.Get "files/config.yaml") (.Files.Get "files/go2rtc_homekit.yml") | sha256sum }}
+    spec:
+      {{- if .Values.hostNetwork }}
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
+      {{- if .Values.gpu }}
+      securityContext:
+        supplementalGroups: {{ .Values.gpuDevice.supplementalGroups | toJson }}
+      {{- end }}
+      {{- if .Values.storage }}
+      volumes:
+      {{- range $index, $val := $.Values.storage.volumes }}
+      - name: {{ $val.name }}
+        persistentVolumeClaim:
+          claimName: {{ $.Release.Name }}-{{ $val.name }}-pvc
+      {{- end }}
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
+      - name: config-template
+        configMap:
+          name: {{ .Release.Name }}-config
+      {{- end }}
+      {{- range $i, $v := (default list .Values.storage.mediaVolumes) }}
+      - name: media-{{ $i }}
+        hostPath:
+          path: {{ $v.hostPath }}
+          type: Directory
+      {{- end }}
+      {{- $disks := (default list .Values.storage.mediaDisks) }}
+      # Read-only disk roots for the identity guard; markers are provisioned on the host.
+      {{- range $i, $v := $disks }}
+      - name: disk-{{ $i }}
+        hostPath:
+          path: {{ $v.hostPath }}
+          type: Directory
+      {{ end }}
+      initContainers:
+      # Fail closed: an unmounted disk leaves a directory that type: Directory accepts.
+      - name: verify-media-disks
+        image: {{ .Values.image }}
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: MEDIA_GUARD_CONFIG
+          value: /config-guard
+        - name: MEDIA_GUARD_DISKS
+          value: {{ range $i, $v := $disks }}{{ printf "/disk-%d=%s " $i $v.identity }}{{ end }}
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          # media-mount-guard v1
+          # Fail closed: an unmounted disk leaves a plain directory that hostPath
+          # `type: Directory` accepts, and a swapped disk satisfies every path check.
+          set -eu
+          config_dev=$(stat -c %d "$MEDIA_GUARD_CONFIG")
+          fail() { echo "media-guard: $*" >&2; exit 1; }
+          [ -n "${MEDIA_GUARD_DISKS:-}" ] || fail "MEDIA_GUARD_DISKS is empty"
+          for pair in $MEDIA_GUARD_DISKS; do
+            mount=${pair%%=*}
+            want=${pair#*=}
+            [ -d "$mount" ] || fail "$mount is not a directory"
+            [ "$(stat -c %d "$mount")" != "$config_dev" ] || fail "$mount sits on the root filesystem (disk not mounted)"
+            marker="$mount/.media-disk-identity"
+            [ -f "$marker" ] || fail "$marker is missing (disk not mounted, or never provisioned)"
+            [ "$(tr -d '[:space:]' < "$marker")" = "$want" ] || fail "$marker does not name $want"
+            echo "media-guard: $mount is $want"
+          done
+        volumeMounts:
+        - name: {{ (index $.Values.storage.volumes 0).name }}
+          mountPath: /config-guard
+          readOnly: true
+        {{- range $i, $v := $disks }}
+        - name: disk-{{ $i }}
+          mountPath: /disk-{{ $i }}
+          readOnly: true
+        {{ end }}
+      # Seed the committed config on every start; UI edits are overwritten.
+      # go2rtc's webrtc section does not receive Frigate's env substitution,
+      # so resolve the node-IP placeholder here before Frigate starts.
+      # HomeKit settings live in the persistent go2rtc_homekit.yml file;
+      # seed that file only when it is absent or empty so pairings survive.
+      - name: seed-config
+        image: {{ .Values.image }}
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: FRIGATE_NODE_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+{{- if .Values.envSecret }}
+        - name: FRIGATE_HOMEKIT_PIN
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.envSecret }}
+              key: FRIGATE_HOMEKIT_PIN
+        - name: FRIGATE_HOMEKIT_PAIRING
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.envSecret }}
+              key: FRIGATE_HOMEKIT_PAIRING
+{{- end }}
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          set -e
+          cp -f /template/config.yaml /config/config.yaml
+          python3 - <<'PY'
+          import os
+          path = "/config/config.yaml"
+          text = open(path).read()
+          value = os.environ.get("FRIGATE_NODE_IP")
+          token = "{FRIGATE_NODE_IP}"
+          if not value:
+              raise SystemExit("missing FRIGATE_NODE_IP")
+          if token not in text:
+              raise SystemExit("missing placeholder " + token)
+          open(path, "w").write(text.replace(token, value))
+          hk_path = "/config/go2rtc_homekit.yml"
+          if not os.path.exists(hk_path) or os.path.getsize(hk_path) == 0:
+              hk = open("/template/go2rtc_homekit.yml").read()
+              for key in ("FRIGATE_HOMEKIT_PIN", "FRIGATE_HOMEKIT_PAIRING"):
+                  value = os.environ.get(key)
+                  token = "{" + key + "}"
+                  if not value:
+                      raise SystemExit("missing " + key)
+                  if token not in hk:
+                      raise SystemExit("missing placeholder " + token)
+                  hk = hk.replace(token, value)
+              open(hk_path, "w").write(hk)
+          PY
+          echo "seeded /config/config.yaml from the chart ($(wc -c < /config/config.yaml) bytes)"
+        volumeMounts:
+        - name: config-template
+          mountPath: /template
+          readOnly: true
+        - name: {{ (index .Values.storage.volumes 0).name }}
+          mountPath: /config
+      containers:
+      - name: {{ .Release.Name }}
+        image: {{ .Values.image }}
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+        {{- if .Values.gpu }}
+        resources:
+          requests:
+            {{ .Values.gpuDevice.resourceName }}: 1
+          limits:
+            {{ .Values.gpuDevice.resourceName }}: 1
+        {{- end }}
+        env:
+        - name: FRIGATE_NODE_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        envFrom:
+        - configMapRef:
+            name: {{ .Release.Name }}
+        {{- if .Values.envSecret }}
+        - secretRef:
+            name: {{ .Values.envSecret }}
+        {{- end }}
+        {{- if .Values.service }}
+        ports:
+        {{- range $key, $val := $.Values.service.ports }}
+        - containerPort: {{ $val.containerPort }}
+          name: {{ $val.name }}
+          protocol: {{ $val.protocol }}
+        {{ end -}}
+        {{- end }}
+        {{- if .Values.storage }}
+        volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+        {{- range $i, $v := (default list .Values.storage.mediaVolumes) }}
+        - name: media-{{ $i }}
+          mountPath: {{ $v.podPath }}
+          {{- if $v.subPath }}
+          subPath: {{ $v.subPath }}
+          {{- end }}
+          readOnly: {{ $v.readOnly | default false }}
+        {{- end }}
+        {{- range $index, $val := $.Values.storage.volumes }}
+        - mountPath: {{ $val.podPath }}
+          name: {{ $val.name }}
+        {{ end -}}
+
+        {{- end }}
+        # /api/version answers 200 without auth; cameras and go2rtc take minutes on a fresh start.
+        startupProbe:
+          httpGet:
+            path: /api/version
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 36
+          periodSeconds: 5
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /api/version
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 3
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /api/version
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 3
+          periodSeconds: 30
+          timeoutSeconds: 5

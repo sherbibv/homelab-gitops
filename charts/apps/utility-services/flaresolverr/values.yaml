@@ -1,0 +1,19 @@
+image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+# envSecret holds secrets; defaultEnv and env hold plain configuration.
+envSecret: ""
+# claims: the PVs are hand-provisioned
+claims:
+  config: flaresolverr-config
+env: []
+ports:
+- name: http
+  port: 8191
+  protocol: TCP
+mounts:
+- name: config
+  path: /config
+defaultEnv:
+  - {name: CAPTCHA_SOLVER, value: none}
+  - {name: LOG_HTML, value: "false"}
+  - {name: LOG_LEVEL, value: info}
+  - {name: TZ, value: Europe/Bucharest}

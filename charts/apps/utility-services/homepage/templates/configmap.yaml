@@ -1,0 +1,269 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-config
+data:
+  TZ: {{ .Values.homepage.timeZone | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-services
+data:
+  settings.yaml: |
+    title: Homelab
+    headerStyle: boxed
+    disableCollapse: true
+    searchDescriptions: true
+    providers:
+      openweathermap: openweathermapapikey
+      weatherapi: weatherapiapykey
+    showStats: false
+    layout:
+      Media management:
+        style: column
+        columns: 3
+      Tools:
+        style: column
+        columns: 3
+      Media:
+        style: column
+        columns: 3
+      Network:
+        style: column
+        columns: 3
+      Home automation:
+        style: row
+        columns: 4
+  services.yaml: |
+    - Network:
+        - Uptime Kuma:
+            icon: /icons/uptime-kuma.png
+            href: https://uptime.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Service monitoring
+        - Speedtest:
+            icon: /icons/speedtest-tracker.png
+            href: https://speedtest.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Speedtest results
+            widget:
+              type: speedtest
+              url: http://speedtest-tracker.utility-services.svc.cluster.local
+        - NextDNS:
+            icon: /icons/nextdns.png
+            href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
+            description: DNS resolver
+        - CrowdSec:
+            icon: /icons/crowdsec.png
+            href: https://crowdsec.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Behavior detection engine
+        - Unifi:
+            icon: /icons/unifi.png
+            href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Unifi console
+        - Grafana:
+            icon: /icons/grafana.png
+            href: https://grafana.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Monitoring dashboard
+        - Argo CD:
+            icon: /icons/argo-cd.png
+            href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: GitOps deployment
+        - Vault:
+            icon: /icons/vault.png
+            href: https://vault.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/ui/
+            description: Secrets management
+    - Media management:
+        - Sonarr:
+            icon: /icons/sonarr.png
+            href: https://sonarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Series management
+            widget:
+              type: sonarr
+              url: http://sonarr.media-management.svc.cluster.local:8989
+              key: "{{ "{{HOMEPAGE_VAR_SONARR_KEY}}" }}"
+        - Radarr:
+            icon: /icons/radarr.png
+            href: https://radarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Movies management
+            widget:
+              type: radarr
+              url: http://radarr.media-management.svc.cluster.local:7878
+              key: "{{ "{{HOMEPAGE_VAR_RADARR_KEY}}" }}"
+        - Seerr:
+            icon: /icons/jellyseerr.png
+            href: https://seerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Media request service
+            widget:
+              type: jellyseerr
+              url: http://seerr.media-management.svc.cluster.local:5055
+              key: "{{ "{{HOMEPAGE_VAR_SEERR_KEY}}" }}"
+        - Profilarr:
+            icon: /icons/profilarr.png
+            href: https://profilarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Media quality profiles engine
+        - Autobrr:
+            icon: /icons/autobrr.png
+            href: https://autobrr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: RSS torrent grabber
+            widget:
+              type: autobrr
+              url: http://autobrr.media-management.svc.cluster.local:7474
+              key: "{{ "{{HOMEPAGE_VAR_AUTOBRR_KEY}}" }}"
+        - Bazarr:
+            icon: /icons/bazarr.png
+            href: https://bazarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Subtitles management
+            widget:
+              type: bazarr
+              url: http://bazarr.media-management.svc.cluster.local:6767
+              key: "{{ "{{HOMEPAGE_VAR_BAZARR_KEY}}" }}"
+        - qui:
+            icon: /icons/qui.png
+            href: https://qui.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Torrent client
+            widget:
+              type: qui
+              url: http://qui.media-management.svc.cluster.local:7476
+              key: "{{ "{{HOMEPAGE_VAR_QUI_KEY}}" }}"
+              fields: ["leech", "download", "seed", "upload"]
+    - Media:
+        - Plex:
+            icon: /icons/plex.png
+            href: https://plex.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
+            description: Plex streaming service
+            widget:
+              type: tautulli
+              url: http://tautulli.media-management.svc.cluster.local:8181
+              key: "{{ "{{HOMEPAGE_VAR_TAUTULLI_KEY}}" }}"
+        - Jellyfin:
+            icon: /icons/jellyfin.png
+            href: https://jellyfin.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Jellyfin streaming service
+        - TVHeadend:
+            icon: /icons/tvheadend.png
+            href: https://tvheadend.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: TV streaming service
+        - Music Assistant:
+            icon: /icons/music-assistant.png
+            href: https://music-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Music player
+        - Vibepollo:
+            icon: /icons/sunshine.png
+            href: https://10.69.4.1:47990/v2
+            description: Game streaming
+    - Tools:
+        - Paperless-ngx:
+            icon: /icons/paperless-ngx.png
+            href: https://paperless-ngx.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Document management system
+            widget:
+              type: paperlessngx
+              url: http://paperless-ngx.utility-services.svc.cluster.local:8000
+              key: "{{ "{{HOMEPAGE_VAR_PAPERLESS_NGX_KEY}}" }}"
+        - Scrutiny:
+            icon: /icons/scrutiny-light.png
+            href: https://scrutiny.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Disk SMART monitor
+            widget:
+              type: scrutiny
+              url: http://scrutiny.utility-services.svc.cluster.local:8080
+        - ChangeDetection:
+            icon: /icons/changedetection.svg
+            href: https://changedetection.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: ChangeDetection dashboard
+            widget:
+              type: changedetectionio
+              url: http://changedetection.utility-services.svc.cluster.local:5000
+              key: "{{ "{{HOMEPAGE_VAR_CHANGEDETECTION_KEY}}" }}"
+        - Hermes agent:
+            icon: /icons/hermes.png
+            href: https://hermes.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Agentic hermes
+    - Home automation:
+        - Home Assistant:
+            icon: /icons/home-assistant-alt.png
+            href: https://home-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Home Assistant home automation
+            widget:
+              type: homeassistant
+              url: http://home-assistant.core-services.svc.cluster.local:8123
+              key: "{{ "{{HOMEPAGE_VAR_HOME_ASSISTANT_KEY}}" }}"
+              custom:
+                - state: sensor.office_pve1_current_consumption
+                  label: Server draw
+                - state: switch.espresso_aplug
+                  label: Espresso
+                - state: input_boolean.espresso_delayed_power_off
+                  label: Espresso DP-o
+        - Frigate:
+            icon: /icons/frigate.png
+            href: https://frigate.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Frigate NVR server
+        - PVE-UPS:
+            icon: /icons/ups.png
+            href: http://10.69.2.13:8080
+            description: UPS dashboard
+  widgets.yaml: |
+    - resources:
+        cpu: true
+        cputemp: false
+        units: metric
+        memory: true
+        disk: /
+    - resources:
+        disk: /media
+  bookmarks.yaml: |
+    - Developer:
+        - Github:
+            - icon: /icons/github-light.png
+              href: https://github.com/sherbibv
+        - /r/serfhosted:
+            - icon: /icons/reddit.png
+              href: https://www.reddit.com/r/selfhosted/
+        - NanoKVM:
+            - icon: /icons/pikvm-light.png
+              href: http://10.69.1.3
+        - pve-1:
+            - icon: /icons/proxmox.png
+              href: https://proxmox.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
+        - pbs-1:
+            - icon: /icons/proxmox.png
+              href: https://pbs.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
+        - tteck Scripts:
+            - icon: /icons/proxmox-light.png
+              href: https://community-scripts.github.io/Proxmox
+    - Apps:
+        - Tautilli:
+            - icon: /icons/tautulli.png
+              href: https://tautulli.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+        - Maintainerr:
+            - icon: /icons/maintainerr.png
+              href: https://maintainerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+        - Prowlarr:
+            - icon: /icons/prowlarr.png
+              href: https://prowlarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+        - Filebrowser:
+            - icon: /icons/filebrowser.png
+              href: https://filebrowser.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+        - Pairdrop:
+            - icon: /icons/pairdrop.png
+              href: https://pairdrop.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+    - Network:
+        - Cloudflare:
+            - icon: /icons/cloudflare.png
+              href: https://dash.cloudflare.com
+        - Traefik:
+            - icon: /icons/traefik.png
+              href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
+        - Authentik:
+            - icon: /icons/authentik.png
+              href: https://authentik.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
+  kubernetes.yaml: |
+    mode: cluster
+  docker.yaml: |
+    {}
+  proxmox.yaml: |
+    []
+  custom.css: |
+
+  custom.js: |

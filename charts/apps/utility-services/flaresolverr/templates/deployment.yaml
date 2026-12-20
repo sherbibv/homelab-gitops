@@ -1,0 +1,84 @@
+{{- $name := "flaresolverr" }}
+{{- range .Values.mounts }}
+{{- $claim := required (printf "claims.%s is required for %s" .name $name) (index $.Values.claims .name) }}
+{{- end }}
+{{- $env := concat (.Values.defaultEnv | default list) (.Values.env | default list) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: {{ $name }}
+          image: {{ .Values.image | quote }}
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          imagePullPolicy: IfNotPresent
+          {{- if .Values.envSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.envSecret | quote }}
+          {{- end }}
+          {{- with $env }}
+          env: {{ toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.ports }}
+          ports:
+            {{- range . }}
+            - {name: {{ .name }}, containerPort: {{ .port }}, protocol: {{ .protocol }}}
+            {{- end }}
+          {{- end }}
+          # /health is FlareSolverr's own health endpoint and answers 200.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: {{ (index .Values.ports 0).name }}
+            failureThreshold: 36
+            periodSeconds: 5
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ (index .Values.ports 0).name }}
+            failureThreshold: 3
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ (index .Values.ports 0).name }}
+            failureThreshold: 3
+            periodSeconds: 20
+            timeoutSeconds: 5
+          {{- with .Values.mounts }}
+          volumeMounts:
+            {{- range . }}
+            - {name: {{ .name }}, mountPath: {{ .path | quote }}}
+            {{- end }}
+          {{- end }}
+      {{- with .Values.mounts }}
+      volumes:
+        {{- range . }}
+        - name: {{ .name }}
+          persistentVolumeClaim:
+            claimName: {{ index $.Values.claims .name | quote }}
+        {{- end }}
+      {{- end }}

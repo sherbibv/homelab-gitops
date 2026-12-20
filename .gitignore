@@ -1,0 +1,20 @@
+# local
+.DS_Store
+.env
+
+# secrets
+*.key
+*.pem
+*.p12
+*.pfx
+
+# vendored chart dependencies are built on demand by CI and Argo CD
+charts/**/charts
+
+# python bytecode from local test runs
+__pycache__/
+*.pyc
+
+# helm dependency resolution is done at render time; a committed lock would go
+# stale on every Renovate bump and block the sync
+Chart.lock

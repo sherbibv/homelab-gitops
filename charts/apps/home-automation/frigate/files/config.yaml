@@ -1,0 +1,123 @@
+mqtt:
+  enabled: false
+tls:
+  enabled: false
+go2rtc:
+  # go2rtc's own ffmpeg needs the VAAPI device declared globally to honour #hardware=vaapi
+  ffmpeg:
+    global: "-vaapi_device /dev/dri/renderD128"
+  streams:
+    pinky_c210:
+      - rtsp://{FRIGATE_C210_MAIN_USER}:{FRIGATE_C210_MAIN_PASSWORD}@{FRIGATE_C210_HOST}:554/stream1
+      - ffmpeg:pinky_c210#audio=opus
+      - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C210_HOST}#backchannel=pcmu
+    pinky_c210_sub:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C210_HOST}:554/stream2
+    pinky_c260:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C260_HOST}:554/stream1
+      - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C260_HOST}
+    # Separate H.264/Opus stream for clients that require H.264
+    pinky_c260_h264:
+      - ffmpeg:pinky_c260#video=h264#audio=opus#hardware=vaapi
+    pinky_c260_sub:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C260_HOST}:554/stream2
+  webrtc:
+    candidates:
+      - "{FRIGATE_NODE_IP}:8555"
+      - stun:8555
+cameras:
+  pinky_c210:
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-aac
+      inputs:
+        - path: rtsp://127.0.0.1:8554/pinky_c210_sub
+          roles:
+            - detect
+        - path: rtsp://127.0.0.1:8554/pinky_c210
+          roles:
+            - record
+            - audio
+    notifications:
+      enabled: false
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+    record:
+      enabled: true
+      continuous:
+        days: 3
+    snapshots:
+      enabled: true
+      bounding_box: true
+    onvif:
+      host: "{FRIGATE_C210_HOST}"
+      port: 2020
+      user: "{FRIGATE_CAM_USER}"
+      password: "{FRIGATE_CAM_PASSWORD}"
+    motion: {}
+    objects:
+      filters:
+        person: {}
+  pinky_c260:
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-aac
+      inputs:
+        - path: rtsp://127.0.0.1:8554/pinky_c260_sub
+          roles:
+            - detect
+        - path: rtsp://127.0.0.1:8554/pinky_c260
+          roles:
+            - record
+            - audio
+    notifications:
+      enabled: false
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+    record:
+      enabled: true
+      continuous:
+        days: 3
+    snapshots:
+      enabled: true
+      bounding_box: true
+    onvif:
+      host: "{FRIGATE_C260_HOST}"
+      port: 2020
+      user: "{FRIGATE_CAM_USER}"
+      password: "{FRIGATE_CAM_PASSWORD}"
+    motion: {}
+    objects:
+      filters:
+        person: {}
+semantic_search:
+  enabled: false
+  model_size: small
+face_recognition:
+  enabled: true
+  model_size: small
+lpr:
+  enabled: false
+classification:
+  bird:
+    enabled: false
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+version: 0.18-0
+
+ffmpeg:
+  hwaccel_args: preset-vaapi

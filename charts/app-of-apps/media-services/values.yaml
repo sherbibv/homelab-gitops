@@ -1,0 +1,31 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+project: homelab
+argocdNamespace: core-services
+targetRevision: release
+server: https://kubernetes.default.svc
+namespace: media-services
+
+vaultAuth:
+  # No media-services workload consumes Vault; no role/policy exists yet.
+  # Enable only together with the Vault Kubernetes auth role for this namespace.
+  enabled: false
+  url: http://vault.core-services.svc:8200
+  authType: kubernetes
+  mount: kubernetes
+
+syncPolicy:
+  automated:
+    prune: true
+
+plex:
+  enabled: true
+  path: charts/apps/media-services/plex
+
+jellyfin:
+  enabled: true
+  path: charts/apps/media-services/jellyfin
+
+music-assistant:
+  enabled: true
+  path: charts/apps/media-services/music-assistant
+

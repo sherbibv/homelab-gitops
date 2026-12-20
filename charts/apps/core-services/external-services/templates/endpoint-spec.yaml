@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: external-endpoint-spec
+  namespace: {{ .Values.namespace }}
+data:
+  {{- range $t := .Values.targets }}
+  {{ $t.name }}: "{{ $t.port }}:{{ $t.scheme }}"
+  {{- end }}

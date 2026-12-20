@@ -1,0 +1,5 @@
+apiVersion: v2
+name: hermes-chromium
+description: Opt-in private Chromium browser
+type: application
+version: 0.1.0

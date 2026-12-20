@@ -1,0 +1,28 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: bouncer
+  namespace: {{ .Values.namespace | default "core-services" }}
+spec:
+  plugin:
+    bouncer:
+      enabled: true
+      crowdsecMode: stream
+      crowdsecLapiScheme: http
+      crowdsecLapiHost: crowdsec.core-services:8080
+      crowdsecLapiKeyFile: /vault/secrets/crowdsec-bouncer-key
+      crowdsecUpdateInterval: 10s
+      crowdsecBanResponseCode: 403
+      # Cloudflare sits in front of Traefik, so a decision can only match the real
+      # visitor if the plugin reads X-Forwarded-For - and it only does that for
+      # peers listed here. Unset, it compares against the Cloudflare edge address
+      # and no ban for a visitor ever fires.
+      forwardedHeadersTrustedIPs:
+{{- range .Values.bouncer.forwardedHeadersTrustedIPs }}
+        - {{ . }}
+{{- end }}
+      # Never banned, whatever a decision says: LAN and the pod network.
+      clientTrustedIPs:
+{{- range .Values.bouncer.clientTrustedIPs }}
+        - {{ . }}
+{{- end }}

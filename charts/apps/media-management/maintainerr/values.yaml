@@ -1,0 +1,31 @@
+namespace: media-management
+image: ghcr.io/maintainerr/maintainerr:3.34.0
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: maintainerr
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 6246
+    externalPort: 6246
+    protocol: TCP
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/maintainerr
+  volumes:
+  - name: data
+    subPath: data
+    podPath: /opt/data
+    type: DirectoryOrCreate
+    readOnly: false
+
+env:
+  TZ: Europe/Bucharest
+
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000

@@ -1,0 +1,16 @@
+namespace: media-management
+image: remirigal/plex-auto-languages:v1.2.3
+
+envSecret: plex-auto-languages-vault
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/plex-auto-languages
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false
+
+env:
+  TZ: Europe/Bucharest

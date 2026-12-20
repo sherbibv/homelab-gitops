@@ -1,0 +1,18 @@
+namespace: core-services
+image: intel/intel-gpu-plugin:0.37.3
+imagePullPolicy: IfNotPresent
+# Shares on one physical GPU, not isolated GPUs. Consumers must use Recreate.
+sharedDeviceNum: 3
+allowIDs:
+  - "0x3e92"
+# Single-node cluster: no hostname pin is needed. Keep the architecture selector
+# so the device plugin is not scheduled on non-amd64 nodes.
+nodeSelector:
+  kubernetes.io/arch: amd64
+resources:
+  requests:
+    cpu: 40m
+    memory: 45Mi
+  limits:
+    cpu: 100m
+    memory: 90Mi

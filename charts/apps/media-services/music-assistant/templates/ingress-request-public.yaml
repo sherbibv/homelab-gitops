@@ -1,0 +1,23 @@
+{{- /* The public name: homelab-alm builds the hostname from Vault (kv/domains,
+       key publicDomain), so nothing here spells it out. */ -}}
+{{- $sub := "" }}
+{{- $sub := .Values.ingress.subdomain }}
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ .Release.Name }}-public
+spec:
+  domainKey: publicDomain
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  subdomain: {{ .Values.publicSubdomain | default $sub }}
+  serviceName: {{ .Values.publicService | default .Release.Name }}
+  servicePort: http
+  middlewares:
+    # The CrowdSec bouncer is attached to public hostnames only: a banned address
+    # keeps reaching the internal *.k8s names.
+    - name: bouncer
+      namespace: core-services
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ .Release.Name }}-public-tls

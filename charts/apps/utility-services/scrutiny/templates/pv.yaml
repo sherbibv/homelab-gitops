@@ -1,0 +1,22 @@
+{{- $volumes := list
+  (dict "name" "config" "size" .Values.storage.config.size "hostPath" .Values.storage.config.hostPath "storageClass" .Values.storage.storageClass)
+  (dict "name" "influxdb" "size" .Values.storage.influxdb.size "hostPath" .Values.storage.influxdb.hostPath "storageClass" .Values.storage.storageClass)
+-}}
+{{- range $volumes }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pv
+  labels:
+    release: {{ $.Release.Name }}-{{ .name }}
+spec:
+  storageClassName: {{ .storageClass }}
+  capacity:
+    storage: {{ .size }}
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: {{ .hostPath }}
+    type: DirectoryOrCreate
+{{- end }}

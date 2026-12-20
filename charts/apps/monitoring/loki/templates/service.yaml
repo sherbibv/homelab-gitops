@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  {{- range $key, $val := $.Values.service.ports }}
+  - port: {{ $val.externalPort }}
+    targetPort: {{ $val.name }}
+    name: {{ $val.name }}
+    protocol: {{ $val.protocol }}
+    {{- if and (eq $.Values.service.type "NodePort") $val.nodePort }}
+    nodePort: {{ $val.nodePort }}
+    {{- end }}
+  {{ end -}}
+  selector:
+    app.kubernetes.io/name: {{ .Release.Name }}

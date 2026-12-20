@@ -1,0 +1,28 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+project: homelab
+argocdNamespace: core-services
+targetRevision: release
+server: https://kubernetes.default.svc
+namespace: monitoring-services
+
+vaultAuth:
+  enabled: true
+  url: http://vault.core-services.svc:8200
+  authType: kubernetes
+  mount: kubernetes
+
+syncPolicy:
+  automated:
+    prune: true
+
+grafana:
+  enabled: true
+  path: charts/apps/monitoring/grafana
+
+loki:
+  enabled: true
+  path: charts/apps/monitoring/loki
+
+alloy:
+  enabled: true
+  path: charts/apps/monitoring/alloy

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  namespace: {{ .Values.namespace }}
+data:
+  # Credentials are {FRIGATE_*} placeholders, filled from Vault env vars.
+  config.yaml: |
+{{ .Files.Get "files/config.yaml" | indent 4 }}
+  go2rtc_homekit.yml: |
+{{ .Files.Get "files/go2rtc_homekit.yml" | indent 4 }}

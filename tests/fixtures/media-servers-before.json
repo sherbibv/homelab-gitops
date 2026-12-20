@@ -1,0 +1,601 @@
+{
+  "plex": {
+    "values": {
+      "enabled": true,
+      "app": "plex",
+      "claims": {
+        "config": "plex-config",
+        "tv": "plex-tv",
+        "movies": "plex-movies"
+      },
+      "hostNetwork": true,
+      "gpu": {
+        "resourceName": "gpu.example/device",
+        "count": 1
+      },
+      "env": [
+        {
+          "name": "TOKEN",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "existing",
+              "key": "token"
+            }
+          }
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "plex"
+        },
+        "spec": {
+          "selector": {
+            "app": "plex"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 32400,
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "plex"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "plex"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "plex"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "hostNetwork": true,
+              "dnsPolicy": "ClusterFirstWithHostNet",
+              "securityContext": {
+                "runAsUser": 1000,
+                "runAsGroup": 1000
+              },
+              "containers": [
+                {
+                  "name": "plex",
+                  "image": "linuxserver/plex:1.43.6",
+                  "env": [
+                    {
+                      "name": "TOKEN",
+                      "valueFrom": {
+                        "secretKeyRef": {
+                          "key": "token",
+                          "name": "existing"
+                        }
+                      }
+                    }
+                  ],
+                  "resources": {
+                    "limits": {
+                      "gpu.example/device": 1
+                    }
+                  },
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "movies",
+                      "mountPath": "/movies"
+                    },
+                    {
+                      "name": "tv",
+                      "mountPath": "/tv"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "plex-config"
+                  }
+                },
+                {
+                  "name": "movies",
+                  "persistentVolumeClaim": {
+                    "claimName": "plex-movies"
+                  }
+                },
+                {
+                  "name": "tv",
+                  "persistentVolumeClaim": {
+                    "claimName": "plex-tv"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "plex",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/media-services/server",
+          "helm": {
+            "valuesObject": {
+              "app": "plex",
+              "claims": {
+                "config": "plex-config",
+                "movies": "plex-movies",
+                "tv": "plex-tv"
+              },
+              "enabled": true,
+              "env": [
+                {
+                  "name": "TOKEN",
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "key": "token",
+                      "name": "existing"
+                    }
+                  }
+                }
+              ],
+              "gpu": {
+                "count": 1,
+                "resourceName": "gpu.example/device"
+              },
+              "hostNetwork": true
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "media-services"
+        }
+      }
+    }
+  },
+  "jellyfin": {
+    "values": {
+      "enabled": true,
+      "app": "jellyfin",
+      "claims": {
+        "config": "jellyfin-config",
+        "cache": "jellyfin-cache",
+        "tv": "jellyfin-tv",
+        "movies": "jellyfin-movies"
+      },
+      "hostNetwork": true,
+      "gpu": {
+        "resourceName": "gpu.example/device",
+        "count": 1
+      },
+      "env": [
+        {
+          "name": "TOKEN",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "existing",
+              "key": "token"
+            }
+          }
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "jellyfin"
+        },
+        "spec": {
+          "selector": {
+            "app": "jellyfin"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8096,
+              "protocol": "TCP"
+            },
+            {
+              "name": "https",
+              "port": 8920,
+              "protocol": "TCP"
+            },
+            {
+              "name": "discovery",
+              "port": 7359,
+              "protocol": "UDP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "jellyfin"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "jellyfin"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "jellyfin"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "hostNetwork": true,
+              "dnsPolicy": "ClusterFirstWithHostNet",
+              "containers": [
+                {
+                  "name": "jellyfin",
+                  "image": "jellyfin/jellyfin:12.4",
+                  "env": [
+                    {
+                      "name": "TOKEN",
+                      "valueFrom": {
+                        "secretKeyRef": {
+                          "key": "token",
+                          "name": "existing"
+                        }
+                      }
+                    }
+                  ],
+                  "resources": {
+                    "limits": {
+                      "gpu.example/device": 1
+                    }
+                  },
+                  "volumeMounts": [
+                    {
+                      "name": "cache",
+                      "mountPath": "/cache"
+                    },
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "movies",
+                      "mountPath": "/data/movies"
+                    },
+                    {
+                      "name": "tv",
+                      "mountPath": "/data/tvshows"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "cache",
+                  "persistentVolumeClaim": {
+                    "claimName": "jellyfin-cache"
+                  }
+                },
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "jellyfin-config"
+                  }
+                },
+                {
+                  "name": "movies",
+                  "persistentVolumeClaim": {
+                    "claimName": "jellyfin-movies"
+                  }
+                },
+                {
+                  "name": "tv",
+                  "persistentVolumeClaim": {
+                    "claimName": "jellyfin-tv"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "jellyfin",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/media-services/server",
+          "helm": {
+            "valuesObject": {
+              "app": "jellyfin",
+              "claims": {
+                "cache": "jellyfin-cache",
+                "config": "jellyfin-config",
+                "movies": "jellyfin-movies",
+                "tv": "jellyfin-tv"
+              },
+              "enabled": true,
+              "env": [
+                {
+                  "name": "TOKEN",
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "key": "token",
+                      "name": "existing"
+                    }
+                  }
+                }
+              ],
+              "gpu": {
+                "count": 1,
+                "resourceName": "gpu.example/device"
+              },
+              "hostNetwork": true
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "media-services"
+        }
+      }
+    }
+  },
+  "frigate": {
+    "values": {
+      "enabled": true,
+      "app": "frigate",
+      "claims": {
+        "config": "frigate-config",
+        "storage": "frigate-storage"
+      },
+      "hostNetwork": true,
+      "gpu": {
+        "resourceName": "gpu.example/device",
+        "count": 1
+      },
+      "env": [
+        {
+          "name": "TOKEN",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "existing",
+              "key": "token"
+            }
+          }
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "frigate"
+        },
+        "spec": {
+          "selector": {
+            "app": "frigate"
+          },
+          "ports": [
+            {
+              "name": "https",
+              "port": 8971,
+              "protocol": "TCP"
+            },
+            {
+              "name": "rtsp",
+              "port": 8554,
+              "protocol": "TCP"
+            },
+            {
+              "name": "go2rtc",
+              "port": 1984,
+              "protocol": "TCP"
+            },
+            {
+              "name": "webrtc-tcp",
+              "port": 8555,
+              "protocol": "TCP"
+            },
+            {
+              "name": "webrtc-udp",
+              "port": 8555,
+              "protocol": "UDP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "frigate"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "frigate"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "frigate"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "hostNetwork": true,
+              "dnsPolicy": "ClusterFirstWithHostNet",
+              "containers": [
+                {
+                  "name": "frigate",
+                  "image": "ghcr.io/blakeblackshear/frigate:0.18.4",
+                  "env": [
+                    {
+                      "name": "TOKEN",
+                      "valueFrom": {
+                        "secretKeyRef": {
+                          "key": "token",
+                          "name": "existing"
+                        }
+                      }
+                    }
+                  ],
+                  "resources": {
+                    "limits": {
+                      "gpu.example/device": 1
+                    }
+                  },
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "storage",
+                      "mountPath": "/media/frigate"
+                    },
+                    {
+                      "name": "cache",
+                      "mountPath": "/tmp/cache"
+                    },
+                    {
+                      "name": "shm",
+                      "mountPath": "/dev/shm"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "frigate-config"
+                  }
+                },
+                {
+                  "name": "storage",
+                  "persistentVolumeClaim": {
+                    "claimName": "frigate-storage"
+                  }
+                },
+                {
+                  "name": "cache",
+                  "emptyDir": {
+                    "medium": "Memory",
+                    "sizeLimit": 1000000000
+                  }
+                },
+                {
+                  "name": "shm",
+                  "emptyDir": {
+                    "medium": "Memory",
+                    "sizeLimit": "512Mi"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "frigate",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/media-services/server",
+          "helm": {
+            "valuesObject": {
+              "app": "frigate",
+              "claims": {
+                "config": "frigate-config",
+                "storage": "frigate-storage"
+              },
+              "enabled": true,
+              "env": [
+                {
+                  "name": "TOKEN",
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "key": "token",
+                      "name": "existing"
+                    }
+                  }
+                }
+              ],
+              "gpu": {
+                "count": 1,
+                "resourceName": "gpu.example/device"
+              },
+              "hostNetwork": true
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "media-services"
+        }
+      }
+    }
+  }
+}

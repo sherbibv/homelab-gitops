@@ -1,0 +1,112 @@
+# Upstream CrowdSec configuration plus local middleware, storage, and scenarios.
+# Namespace for the local templates.
+namespace: core-services
+
+crowdsec:
+  container_runtime: containerd
+  image:
+    repository: crowdsecurity/crowdsec
+    tag: v1.8.3
+
+  agent:
+    # Read container logs directly from Kubernetes pods.
+    acquisition:
+      - namespace: core-services
+        podName: "traefik-*"
+        program: traefik
+        poll_without_inotify: true
+      - namespace: core-services
+        podName: "authentik-server-*"
+        program: authentik
+        poll_without_inotify: true
+      - namespace: media-services
+        podName: "plex-*"
+        program: plex
+        poll_without_inotify: true
+    env:
+      # Includes the local Authentik parser for username-aware detections.
+      - name: COLLECTIONS
+        value: "crowdsecurity/linux crowdsecurity/traefik crowdsecurity/plex crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/sshd firix/authentik"
+      # Allowlist expected Jellyfin and Seerr 404s to avoid false-positive scans.
+      - name: PARSERS
+        value: "crowdsecurity/jellyfin-whitelist crowdsecurity/jellyseerr-whitelist"
+
+    # External-host allowlist is supplied as a single file to preserve bundled rules.
+    extraVolumes:
+      - name: ddns-whitelist
+        secret:
+          secretName: crowdsec-ddns-whitelist
+      - name: tvheadend-bf
+        configMap:
+          name: crowdsec-scenario-tvheadend-bf
+    extraVolumeMounts:
+      - name: ddns-whitelist
+        mountPath: /etc/crowdsec/postoverflows/s01-whitelist/ddns-whitelist.yaml
+        subPath: ddns-whitelist.yaml
+        readOnly: true
+      # Local TVHeadend brute-force scenarios.
+      - name: tvheadend-bf
+        mountPath: /etc/crowdsec/scenarios/local/tvheadend-bf-fast.yaml
+        subPath: tvheadend-bf-fast.yaml
+        readOnly: true
+      - name: tvheadend-bf
+        mountPath: /etc/crowdsec/scenarios/local/tvheadend-bf-slow.yaml
+        subPath: tvheadend-bf-slow.yaml
+        readOnly: true
+
+  lapi:
+    # Prevent overlapping SQLite writers.
+    strategy:
+      type: Recreate
+    persistentVolume:
+      data:
+        enabled: true
+        existingClaim: crowdsec-db          # Preserves decisions and bouncer keys.
+      config:
+        enabled: true
+        existingClaim: crowdsec-config-lapi # chart-managed PV/PVC (templates/storage.yaml)
+
+  config:
+    # Default ban duration.
+    profiles.yaml: |
+      name: default_ip_remediation
+      filters:
+       - Alert.Remediation == true && Alert.GetScope() == "Ip"
+      decisions:
+       - type: ban
+         duration: 4h
+      on_success: break
+    simulation.yaml: |
+      simulation: false
+    # External-host allowlist is supplied by the Secret volume above.
+
+# Must match Traefik's trusted forwarded-header ranges; a test checks equality.
+bouncer:
+  forwardedHeadersTrustedIPs:
+    - 173.245.48.0/20
+    - 103.21.244.0/22
+    - 103.22.200.0/22
+    - 103.31.4.0/22
+    - 141.101.64.0/18
+    - 108.162.192.0/18
+    - 190.93.240.0/20
+    - 188.114.96.0/20
+    - 197.234.240.0/22
+    - 198.41.128.0/17
+    - 162.158.0.0/15
+    - 104.16.0.0/13
+    - 104.24.0.0/14
+    - 172.64.0.0/13
+    - 131.0.72.0/22
+    - 2400:cb00::/32
+    - 2606:4700::/32
+    - 2803:f800::/32
+    - 2405:b500::/32
+    - 2405:8100::/32
+    - 2a06:98c0::/29
+    - 2c0f:f248::/32
+  # Exempt trusted LAN, pod, and loopback clients from enforcement.
+  clientTrustedIPs:
+    - 127.0.0.1/32
+    - 10.69.0.0/16
+    - 10.42.0.0/16

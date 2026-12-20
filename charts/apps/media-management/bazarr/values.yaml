@@ -1,0 +1,35 @@
+namespace: media-management
+image: linuxserver/bazarr:1.6.3
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: bazarr
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 6767
+    externalPort: 6767
+    protocol: TCP
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-1/movies
+    podPath: /movies
+    readOnly: false
+  - hostPath: /mnt/media-1/series
+    podPath: /tv
+    readOnly: false
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-1
+    identity: media-1
+  appdataBasePath: /srv/appdata/media-management/bazarr
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

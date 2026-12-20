@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: changedetection
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: changedetection
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: changedetection
+    spec:
+      containers:
+        - name: changedetection
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: PUID
+              value: {{ .Values.application.puid | quote }}
+            - name: PGID
+              value: {{ .Values.application.pgid | quote }}
+            - name: TZ
+              value: {{ .Values.application.timeZone | quote }}
+            - name: LC_ALL
+              value: {{ .Values.application.locale | quote }}
+            - name: WEBDRIVER_URL
+              value: {{ .Values.webdriver.url | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: datastore
+              mountPath: /config
+      volumes:
+        - name: datastore
+          persistentVolumeClaim:
+            claimName: changedetection-config-pvc

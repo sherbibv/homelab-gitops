@@ -1,0 +1,19 @@
+namespace: utility-services
+image: jlesage/chromium:v26.12.1
+envSecret: hermes-chromium-vault
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: hermes-chromium
+  tlsSecretName: hermes-chromium-tls
+replicas: 0
+env:
+  WEB_AUTHENTICATION: "1"
+  WEB_AUTHENTICATION_USERNAME: hermes-viewer
+ports:
+  - {name: http, port: 5800, protocol: TCP}
+  - {name: debug, port: 9222, protocol: TCP}
+mounts:
+  - {name: config, path: /config, claim: config}
+claims:
+  config: hermes-chromium-config

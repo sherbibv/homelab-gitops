@@ -1,0 +1,29 @@
+{{- $ns := .Values.namespace }}
+{{- /* Backends that need no ServersTransport are routed by homelab-alm; the host
+       comes from Vault. */ -}}
+{{- range $t := .Values.targets }}
+{{- if not (or $t.serverName $t.insecure) }}
+{{- range $kind := $t.names }}
+---
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ $t.name }}{{ if eq $kind "public" }}-public{{ end }}
+  namespace: {{ $ns }}
+spec:
+  domainKey: {{ ternary "publicDomain" "homeDomain" (eq $kind "public") }}
+  subdomain: {{ $t.subdomain | default $t.name }}
+  serviceName: {{ $t.name }}
+  servicePort: {{ ternary "https" "http" (eq $t.scheme "https") }}
+{{- if eq $kind "public" }}
+  middlewares:
+    - name: bouncer
+      namespace: {{ $ns }}
+{{- end }}
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ $t.name }}-{{ $kind }}-tls
+{{- end }}
+{{- end }}
+{{- end }}

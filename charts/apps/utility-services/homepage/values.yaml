@@ -1,0 +1,24 @@
+namespace: utility-services
+image:
+  repository: ghcr.io/gethomepage/homepage
+  tag: v2.10.0
+envSecret: homepage-vault
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: homepage
+  tlsSecretName: homepage-tls
+service:
+  port: 3000
+  portName: http
+persistence:
+  size: 1Gi
+  storageClass: manual
+  hostPath: /srv/appdata/utility-services/homepage
+
+homepage:
+  timeZone: Europe/Bucharest
+  # disk shown by the second resources widget in widgets.yaml
+  mediaDisk: /mnt/media-1
+  # Marker content the disk root must carry; provisioned on the host, never by this chart.
+  mediaDiskIdentity: media-1

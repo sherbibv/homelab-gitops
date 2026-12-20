@@ -1,0 +1,15 @@
+namespace: core-services
+name: crowdsec-web-ui
+image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.11
+envSecret: crowdsec-web-ui-vault
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: crowdsec
+  tlsSecretName: crowdsec-ui-tls
+ports:
+  - {name: http, port: 3000, protocol: TCP}
+mounts:
+  - {name: data, path: /app/data, volume: data}
+volumes:
+  data: {claim: crowdsec-web-ui-data}

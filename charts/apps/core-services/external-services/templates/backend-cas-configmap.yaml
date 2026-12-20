@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-cas
+  namespace: {{ .Values.namespace }}
+data:
+  ca.crt: |
+{{ .Values.backendCAs | indent 4 }}

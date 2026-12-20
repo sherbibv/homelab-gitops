@@ -1,0 +1,131 @@
+# NodePort Service; the CrowdSec bouncer key comes from a Vault-synced Secret.
+namespace: core-services
+
+# exposed on the websecure entrypoint but limited to LAN source ranges
+dashboardEnabled: true
+dashboardSubdomain: traefik-dashboard
+# The dashboard is local-only: the LAN and the tailnet, not arbitrary RFC1918.
+dashboardAllowList:
+  - 10.69.0.0/16      # the LAN
+  - 100.64.0.0/10     # Tailscale CGNAT
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+
+# LAN plus pod/service networks may reach a cloudflare-or-lan route.
+allowList:
+  localRanges:
+    - 10.69.0.0/16      # the LAN
+    - 10.42.0.0/16      # pod network (in-cluster callers)
+    - 10.43.0.0/16      # service network
+    - 100.64.0.0/10     # Tailscale CGNAT: remote devices and pbs-2 live here
+
+
+traefik:
+  image:
+    repository: traefik
+    tag: v3.8.3
+
+  namespaceOverride: core-services
+  deployment:
+    revisionHistoryLimit: 1
+    podAnnotations:
+      vault.hashicorp.com/agent-inject: "true"
+      vault.hashicorp.com/role: "traefik"
+      vault.hashicorp.com/agent-inject-secret-crowdsec-bouncer-key: "kv/data/core-services/crowdsec"
+      vault.hashicorp.com/agent-inject-template-crowdsec-bouncer-key: |
+        {{ `{{- with secret "kv/data/core-services/crowdsec" -}}` }}
+        {{ `{{ .Data.data.BOUNCER_KEY_traefik }}` }}
+        {{ `{{- end -}}` }}
+  providers:
+    kubernetesCRD:
+      allowCrossNamespace: true
+    kubernetesIngress:
+      publishedService:
+        enabled: true
+  service:
+    spec:
+      # servicelb binds 80/443 on the node; the NodePorts stay for direct access.
+      type: LoadBalancer
+      externalTrafficPolicy: Local
+  ports:
+    traefik:
+      # Keep the api@internal entrypoint off the Service; it stays internal to the container.
+      exposedPort: 8082
+      expose:
+        default: false
+    web:
+      nodePort: 30080
+      # plain HTTP never serves an app, only redirects to HTTPS
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
+      forwardedHeaders:
+        # Do not append the proxy's own address to X-Forwarded-For. Cloudflare
+        # already appends the real visitor as the last entry, and downstream apps
+        # that read the last value (Plex, and anything else counting from the
+        # right) then log the visitor instead of a Cloudflare edge address.
+        # Untrusted peers still have their X-Forwarded-* discarded by Traefik, and
+        # this does not touch ipAllowList, which matches the TCP peer.
+        notAppendXForwardedFor: true
+        trustedIPs: &trustedIps
+          - 173.245.48.0/20
+          - 103.21.244.0/22
+          - 103.22.200.0/22
+          - 103.31.4.0/22
+          - 141.101.64.0/18
+          - 108.162.192.0/18
+          - 190.93.240.0/20
+          - 188.114.96.0/20
+          - 197.234.240.0/22
+          - 198.41.128.0/17
+          - 162.158.0.0/15
+          - 104.16.0.0/13
+          - 104.24.0.0/14
+          - 172.64.0.0/13
+          - 131.0.72.0/22
+          - 2400:cb00::/32
+          - 2606:4700::/32
+          - 2803:f800::/32
+          - 2405:b500::/32
+          - 2405:8100::/32
+          - 2a06:98c0::/29
+          - 2c0f:f248::/32
+    websecure:
+      nodePort: 30443
+      forwardedHeaders:
+        notAppendXForwardedFor: true
+        trustedIPs: *trustedIps
+      transport:
+        respondingTimeouts:
+          readTimeout: 300s
+          writeTimeout: 300s
+          idleTimeout: 300s
+  ingressRoute:
+    dashboard:
+      # api@internal stays off the plain-HTTP entrypoint; the dashboard has its own route.
+      enabled: false
+  # every HTTPS router inherits the allowlist and the limits; the CrowdSec
+  # bouncer is attached per route instead, and only on the public hostnames.
+  additionalArguments:
+    # Refuse startup if the bouncer plugin cannot load, or a public route would
+    # answer without it. The plugin is still declared below for those routes.
+    - --experimental.abortonpluginfailure=true
+    - --entrypoints.websecure.http.middlewares=core-services-cloudflare-or-lan@kubernetescrd,core-services-security-headers@kubernetescrd,core-services-rate-limit@kubernetescrd,core-services-body-limit@kubernetescrd
+  accessLog:
+    # stdout: the CrowdSec agent tails the pod logs, so there is no shared file to
+    # own, rotate or leak, and k3s handles retention with everything else.
+    enabled: true
+    fields:
+      headers:
+        defaultMode: drop
+  experimental:
+    plugins:
+      bouncer:
+        moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+        version: v1.8.5
+

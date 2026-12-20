@@ -1,0 +1,32 @@
+namespace: media-management
+image: ghcr.io/dictionarry-hub/profilarr:2.3.1
+envSecret: profilarr-vault
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: profilarr
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 6868
+    externalPort: 6868
+    protocol: TCP
+
+# ORIGIN comes from Vault (kv/media-management/profilarr), so no domain in git.
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/profilarr
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false
+
+env:
+  TZ: Europe/Bucharest
+  AUTH: local
+authType: local

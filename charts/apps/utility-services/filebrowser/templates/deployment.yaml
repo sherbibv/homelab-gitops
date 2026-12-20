@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: filebrowser
+spec:
+  replicas: 1
+  # BoltDB takes an exclusive lock: Recreate, not RollingUpdate.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: filebrowser
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: filebrowser
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: filebrowser
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          envFrom:
+            - configMapRef:
+                name: filebrowser-config
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: database
+              mountPath: /database
+            - name: config
+              mountPath: /config
+            - name: host-filesystem
+              mountPath: /srv
+      volumes:
+        - name: database
+          persistentVolumeClaim:
+            claimName: filebrowser-database-pvc
+        - name: config
+          persistentVolumeClaim:
+            claimName: filebrowser-config-pvc
+        - name: host-filesystem
+          hostPath:
+            path: {{ .Values.storage.hostFilesPath | quote }}
+            type: Directory

@@ -1,0 +1,23 @@
+namespace: core-services
+image:
+  repository: dpage/pgadmin4
+  tag: "9.20"
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: pgadmin
+  tlsSecretName: pgadmin-tls
+
+service:
+  port: 80
+
+secret:
+  name: pgadmin-vault
+  emailKey: PGADMIN_DEFAULT_EMAIL
+  passwordKey: PGADMIN_DEFAULT_PASSWORD
+
+storage:
+  size: 1Gi
+  storageClass: manual
+  hostPath: /srv/appdata/core-services/pgadmin

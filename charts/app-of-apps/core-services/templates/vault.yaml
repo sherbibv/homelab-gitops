@@ -1,0 +1,29 @@
+{{- $name := "vault" }}
+{{- $config := index .Values $name }}
+{{- if $config.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Values.argocdNamespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ .Values.project }}
+  destination:
+    namespace: {{ .Values.namespace }}
+    server: {{ .Values.server }}
+  source:
+    repoURL: {{ .Values.repoUrl }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: {{ $config.path }}
+  ignoreDifferences:
+    # the injector writes its own CA bundle into the webhook at runtime
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: vault-agent-injector-cfg
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+  # no syncPolicy: unsealing is a human step, so Vault is synced by hand
+{{- end }}

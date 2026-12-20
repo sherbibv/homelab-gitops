@@ -1,0 +1,10 @@
+image:
+  repository: jgraph/drawio
+  tag: 32.8.8
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: drawio
+  tlsSecretName: drawio-tls
+service:
+  port: 8080

@@ -1,0 +1,30 @@
+{{- /* One type per Middleware: Traefik rejects a CRD that declares two with
+       "multi-types middleware not supported" and then drops every router that
+       references it. */}}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rate-limit
+  namespace: {{ .Values.namespace }}
+spec:
+  rateLimit:
+    # per source IP; generous enough for HLS segment bursts
+    average: 100
+    burst: 200
+    period: 1s
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: body-limit
+  namespace: {{ .Values.namespace }}
+spec:
+  buffering:
+    memRequestBodyBytes: 2097152      # 2 MiB held in memory
+    maxRequestBodyBytes: 104857600    # 100 MiB ceiling (paperless scans fit)
+    # Traefik buffers the RESPONSE too by default (oxy buffer, so a retry can
+    # replay it). On the websecure entrypoint that stalls every stream that does
+    # not end: TVHeadend's live channels (the client gets 0 bytes while the
+    # backend pushes tens of MB), /comet/poll, and any long download. Keep the
+    # request cap, stream the response.
+    disableResponseBuffer: true

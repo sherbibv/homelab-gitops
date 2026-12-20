@@ -1,0 +1,132 @@
+name: validate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      candidate_sha: ${{ steps.refs.outputs.candidate_sha }}
+      baseline_sha: ${{ steps.refs.outputs.baseline_sha }}
+    env:
+      HELM: helm
+      GITLEAKS: gitleaks
+      KUBECONFORM: kubeconform
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.3
+      - run: pip install pyyaml==6.0.3
+      - name: Install checksum-pinned validation tools
+        run: |
+          bash ci/scripts/install-tools.sh "$RUNNER_TEMP/validation-tools"
+          printf '%s\n' "$RUNNER_TEMP/validation-tools" >> "$GITHUB_PATH"
+      - name: Freeze exact candidate and release baseline
+        id: refs
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FALLBACK_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PROMOTION_ENABLED: ${{ vars.RELEASE_PROMOTION_ENABLED }}
+        run: |
+          args=()
+          if [[ "$PROMOTION_ENABLED" == true ]]; then
+            args+=(--require-release)
+          fi
+          if [[ "$FALLBACK_SHA" == 0000000000000000000000000000000000000000 ]]; then
+            FALLBACK_SHA="$(git rev-parse refs/remotes/origin/main)"
+          fi
+          python ci/scripts/validation_refs.py \
+            --candidate "$CANDIDATE_SHA" --fallback "$FALLBACK_SHA" \
+            --baseline-dir "$RUNNER_TEMP/validation-baseline" \
+            --output-file "$GITHUB_OUTPUT" "${args[@]}"
+      - name: Scan tracked source and new history for secrets
+        env:
+          BASELINE_SHA: ${{ steps.refs.outputs.baseline_sha }}
+        run: bash ci/scripts/scan-secrets.sh . gitleaks "$BASELINE_SHA"
+      - name: Build chart dependencies in candidate and baseline
+        env:
+          BASELINE_ROOT: ${{ steps.refs.outputs.baseline_root }}
+        run: |
+          bash ci/scripts/build-chart-dependencies.sh "$PWD"
+          bash ci/scripts/build-chart-dependencies.sh "$BASELINE_ROOT"
+      - name: Render tests and negative safety fixtures
+        run: python -m unittest discover -s tests -v
+      - name: Lint standalone charts
+        run: |
+          python - <<'PY'
+          import glob
+          import subprocess
+          import sys
+          import yaml
+
+          failed = False
+          for chart in sorted(glob.glob('charts/**/Chart.yaml', recursive=True)):
+              with open(chart) as source:
+                  data = yaml.safe_load(source)
+              if data.get('dependencies'):
+                  continue
+              result = subprocess.run(['helm', 'lint', chart.rsplit('/', 1)[0]],
+                                      capture_output=True, text=True)
+              if result.returncode:
+                  print(f'Lint failed: {chart} (output withheld)')
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Validate enabled hierarchy schemas and resource deletions
+        env:
+          BASELINE_ROOT: ${{ steps.refs.outputs.baseline_root }}
+        run: |
+          python ci/scripts/render_validation.py --root . \
+            --baseline-root "$BASELINE_ROOT" --kubeconform kubeconform
+      - name: Remove isolated baseline checkout
+        if: always()
+        run: |
+          if [[ -d "$RUNNER_TEMP/validation-baseline" ]]; then
+            git worktree remove --force "$RUNNER_TEMP/validation-baseline"
+          fi
+
+  # Write access is approved for this job only. It stays dormant until the
+  # separately approved release seed, activation variable and Argo cutover.
+  promote:
+    needs: [charts]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.RELEASE_PROMOTION_ENABLED == 'true'
+    permissions:
+      contents: write
+    concurrency:
+      group: homelab-release-promotion
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.charts.outputs.candidate_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Promote the exact successful SHA without creating a commit
+        env:
+          CANDIDATE_SHA: ${{ needs.charts.outputs.candidate_sha }}
+          BASELINE_SHA: ${{ needs.charts.outputs.baseline_sha }}
+        run: |
+          python3 ci/scripts/promote_release.py \
+            --candidate "$CANDIDATE_SHA" --baseline "$BASELINE_SHA"

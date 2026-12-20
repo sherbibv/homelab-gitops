@@ -1,0 +1,11 @@
+image: ghcr.io/autobrr/netronome:v0.17.0
+securityContext:
+  runAsUser: 0
+  runAsGroup: 0
+  fsGroup: 0
+ports:
+  - {name: http, port: 7575, protocol: TCP}
+mounts:
+  - {name: config, path: /data, volume: config}
+volumes:
+  config: {claim: netronome-config}

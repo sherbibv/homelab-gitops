@@ -1,0 +1,79 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+targetRevision: release
+project: homelab
+argocdNamespace: core-services
+server: https://kubernetes.default.svc
+namespace: utility-services
+syncPolicy:
+  automated:
+    prune: true
+
+homepage:
+  enabled: true
+  path: charts/apps/utility-services/homepage
+
+uptimeKuma:
+  enabled: true
+  path: charts/apps/utility-services/uptime-kuma
+
+itTools:
+  enabled: true
+  path: charts/apps/utility-services/it-tools
+
+changedetection:
+  enabled: true
+  path: charts/apps/utility-services/changedetection
+
+drawio:
+  enabled: true
+  path: charts/apps/utility-services/drawio
+
+speedtestTracker:
+  enabled: true
+  path: charts/apps/utility-services/speedtest-tracker
+
+scrutiny:
+  enabled: true
+  path: charts/apps/utility-services/scrutiny
+
+filebrowser:
+  enabled: true
+  path: charts/apps/utility-services/filebrowser
+
+netbootxyz:
+  enabled: true
+  path: charts/apps/utility-services/netbootxyz
+
+
+standaloneChromium:
+  enabled: true
+  path: charts/apps/utility-services/standalone-chromium
+
+iperf3:
+  enabled: true
+  path: charts/apps/utility-services/iperf3
+
+pairdrop:
+  enabled: true
+  path: charts/apps/utility-services/pairdrop
+paperless-ngx:
+  enabled: true
+  path: charts/apps/utility-services/paperless-ngx
+hermesChromium:
+  enabled: true
+  path: charts/apps/utility-services/hermes-chromium
+vaultAuth:
+  enabled: true
+  # `url` is what the VaultConnection template renders.
+  url: http://vault.core-services.svc:8200
+  authType: kubernetes
+  mount: kubernetes
+  role: utility-services
+
+netronome:
+  enabled: true
+  path: charts/apps/utility-services/netronome
+
+flaresolverr:
+  enabled: true
+  path: charts/apps/utility-services/flaresolverr

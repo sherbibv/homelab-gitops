@@ -1,0 +1,33 @@
+{{- /* The LAPI keeps its own credentials in the config folder. Static hostPath
+       volume, like every other PV in this estate (no dynamic provisioner here). */}}
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: crowdsec-config-lapi
+  labels:
+    release: crowdsec-config-lapi
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /srv/appdata/core-services/crowdsec/lapi-config
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: crowdsec-config-lapi
+  namespace: {{ .Values.namespace }}
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      release: crowdsec-config-lapi

@@ -1,0 +1,19 @@
+{{- $ns := .Values.namespace }}
+{{- range $t := .Values.targets }}
+{{- if or $t.serverName $t.insecure }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: {{ $t.name }}-{{ ternary "verified" "insecure" (not (empty $t.serverName)) }}
+  namespace: {{ $ns }}
+spec:
+{{- if $t.serverName }}
+  serverName: {{ $t.serverName | quote }}
+  rootCAs:
+    - configMap: backend-cas
+{{- else }}
+  insecureSkipVerify: true
+{{- end }}
+{{- end }}
+{{- end }}

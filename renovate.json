@@ -1,0 +1,131 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Bucharest",
+  "schedule": [
+    "* 0-3 * * *"
+  ],
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "/^linuxserver\\//",
+        "/^lscr\\.io\\//"
+      ],
+      "versioning": "regex:^(?<compatibility>.*-(?:ls|r)\\d*)$|^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "linuxserver/qbittorrent"
+      ],
+      "allowedVersions": "<10",
+      "description": "Cap linuxserver/qbittorrent below major 10; the Ubuntu base tag 20.04.1 would otherwise parse as major 20."
+    },
+    {
+      "matchFileNames": [
+        "charts/apps/core-services/**"
+      ],
+      "addLabels": [
+        "area:core-services"
+      ],
+      "description": "Control-plane services are upgraded one at a time so Argo CD, Vault, and Vault Secrets Operator never roll together."
+    },
+    {
+      "matchFileNames": [
+        "charts/apps/media-management/**"
+      ],
+      "groupName": "Media management",
+      "addLabels": [
+        "area:media-management"
+      ],
+      "groupSlug": "media-management"
+    },
+    {
+      "matchFileNames": [
+        "charts/apps/utility-services/**"
+      ],
+      "groupName": "Utility services",
+      "addLabels": [
+        "area:utility-services"
+      ],
+      "groupSlug": "utility-services"
+    },
+    {
+      "matchFileNames": [
+        "charts/apps/monitoring/**"
+      ],
+      "groupName": "Monitoring",
+      "groupSlug": "monitoring",
+      "addLabels": [
+        "area:monitoring"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "addLabels": [
+        "dependency-patch"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "addLabels": [
+        "dependency-minor"
+      ]
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "dependency-major"
+      ]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Traefik CrowdSec plugin version",
+      "matchStrings": [
+        "bouncer:\\s*\\n\\s*moduleName:.*\\n\\s*version:\\s*(?<currentValue>v[\\d\\.]+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "maxlerebourg/crowdsec-bouncer-traefik-plugin",
+      "fileMatch": [
+        "^charts/apps/core-services/traefik/values\\.yaml$"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Helm values: inline image repository:tag",
+      "matchStrings": [
+        "image:\\s+(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^\\s\"']+)"
+      ],
+      "datasourceTemplate": "docker",
+      "fileMatch": [
+        "^charts/apps/[^/]+/[^/]+/values\\.yaml$"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Helm values: image repository + tag block",
+      "matchStrings": [
+        "image:\\s*\\n\\s*repository:\\s*(?<depName>[^\\s]+)\\s*\\n\\s*tag:\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
+      ],
+      "datasourceTemplate": "docker",
+      "fileMatch": [
+        "^charts/apps/[^/]+/[^/]+/values\\.yaml$"
+      ]
+    }
+  ],
+  "updateNotScheduled": false
+}

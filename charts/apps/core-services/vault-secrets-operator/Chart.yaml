@@ -1,0 +1,9 @@
+apiVersion: v2
+name: vault-secrets-operator
+description: HashiCorp Vault Secrets Operator for the homelab test cluster.
+type: application
+version: 0.1.0
+dependencies:
+  - name: vault-secrets-operator
+    version: 2.0.0
+    repository: https://helm.releases.hashicorp.com

@@ -1,0 +1,55 @@
+{{- /* Two tiers for TVHeadend, because one bucket cannot cover both shapes of attacker.
+
+       TVHeadend answers a wrong password with 403, not 401, so the hub's 401-based rules
+       never see it. Both tiers key on the router rather than a path: every endpoint on the
+       public name sits behind the same credentials, and an attacker has no reason to stay
+       on /gui. Verified with `cscli explain` against a real 403 on /gui/ and a rewritten one
+       on /api/ - both match.
+
+       traefik_server_url != '-' keeps the bouncer's own 403s out of both buckets: those
+       responses have no backend, so a banned address retrying cannot extend its own ban.
+
+       fast: 5 failures, one leaking per 10s - a script or a bot hammering the login.
+       slow: 10 failures, one leaking per minute - a patient guesser that stays under the
+             burst window. Measured: six sequential attempts from outside produced no
+             decision under the burst rule alone, because TLS latency spread them out. */ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crowdsec-scenario-tvheadend-bf
+  namespace: {{ .Values.namespace }}
+data:
+  tvheadend-bf-fast.yaml: |
+    type: leaky
+    name: local/tvheadend-bf-fast
+    description: "TVHeadend web login brute force (high rate)"
+    filter: "evt.Meta.service == 'http' && evt.Meta.http_status == '403' && evt.Meta.traefik_router_name contains 'tvheadend-public' && evt.Parsed.traefik_server_url != '-'"
+    groupby: evt.Meta.source_ip
+    capacity: 5
+    leakspeed: 10s
+    blackhole: 1m
+    labels:
+      service: tvheadend
+      behavior: "http:bruteforce"
+      confidence: 3
+      spoofable: 0
+      classification:
+        - attack.T1110
+      remediation: true
+  tvheadend-bf-slow.yaml: |
+    type: leaky
+    name: local/tvheadend-bf-slow
+    description: "TVHeadend web login brute force (low and constant)"
+    filter: "evt.Meta.service == 'http' && evt.Meta.http_status == '403' && evt.Meta.traefik_router_name contains 'tvheadend-public' && evt.Parsed.traefik_server_url != '-'"
+    groupby: evt.Meta.source_ip
+    capacity: 10
+    leakspeed: 1m
+    blackhole: 1m
+    labels:
+      service: tvheadend
+      behavior: "http:bruteforce"
+      confidence: 3
+      spoofable: 0
+      classification:
+        - attack.T1110
+      remediation: true

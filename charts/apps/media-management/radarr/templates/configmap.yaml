@@ -1,0 +1,11 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+data:
+  PGID: '1000'
+  PUID: '1000'
+  TZ: 'Europe/Bucharest'
+  # Traefik does not mark forwarded headers trusted; Kestrel needs the pod network trusted.
+  RADARR__SERVER__TRUSTEDNETWORKS: '10.42.0.0/16'

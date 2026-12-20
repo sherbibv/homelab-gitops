@@ -1,0 +1,103 @@
+namespace: core-services
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: auth
+
+# The upstream chart renders the server and worker only; postgres is ours.
+postgresql:
+  name: authentik-postgresql
+  image: postgres:19-alpine
+  envSecret: authentik-postgresql-vault
+  claim: authentik-postgresql-pgdata
+
+# Redis is disabled: authentik uses PostgreSQL for cache, tasks, websockets, and locks.
+
+authentik:
+  blueprints:
+    configMaps:
+      - authentik-access-control
+      - authentik-stage-settings
+  global:
+    env:
+      - name: AUTHENTIK_SECRET_KEY
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_SECRET_KEY
+      - name: AUTHENTIK_POSTGRESQL__HOST
+        value: authentik-postgresql.core-services.svc
+      - name: AUTHENTIK_POSTGRESQL__PORT
+        value: "5432"
+      - name: AUTHENTIK_POSTGRESQL__NAME
+        value: authentik
+      - name: AUTHENTIK_POSTGRESQL__USER
+        valueFrom:
+          secretKeyRef:
+            name: authentik-postgresql-vault
+            key: POSTGRES_USER
+      - name: AUTHENTIK_POSTGRESQL__PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: authentik-postgresql-vault
+            key: POSTGRES_PASSWORD
+      # Google SMTP relay for password recovery; values live in Vault.
+      - name: AUTHENTIK_EMAIL__HOST
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__HOST
+      - name: AUTHENTIK_EMAIL__PORT
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__PORT
+      - name: AUTHENTIK_EMAIL__USE_TLS
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__USE_TLS
+      - name: AUTHENTIK_EMAIL__USERNAME
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__USERNAME
+      - name: AUTHENTIK_EMAIL__FROM
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__FROM
+      - name: AUTHENTIK_EMAIL__PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: authentik-vault
+            key: AUTHENTIK_EMAIL__PASSWORD
+  server:
+    deploymentStrategy:
+      type: Recreate
+    volumes:
+      - name: media
+        persistentVolumeClaim:
+          claimName: authentik-media
+    volumeMounts:
+      - name: media
+        mountPath: /media
+  worker:
+    deploymentStrategy:
+      type: Recreate
+    volumes:
+      - name: media
+        persistentVolumeClaim:
+          claimName: authentik-media
+    volumeMounts:
+      - name: media
+        mountPath: /media
+  postgresql:
+    enabled: false
+  redis:
+    enabled: false
+
+publicService: authentik-server
+
+publicSubdomain: authentik

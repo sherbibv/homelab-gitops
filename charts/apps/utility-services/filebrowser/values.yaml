@@ -1,0 +1,25 @@
+image:
+  repository: filebrowser/filebrowser
+  tag: v2.63.23
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: filebrowser
+  tlsSecretName: filebrowser-tls
+
+service:
+  port: 80
+
+application:
+  timeZone: UTC
+
+storage:
+  hostFilesPath: /srv/appdata/shared
+  storageClass: manual
+  database:
+    size: 1Gi
+    hostPath: /srv/appdata/utility-services/filebrowser/database
+  config:
+    size: 1Gi
+    hostPath: /srv/appdata/utility-services/filebrowser/config

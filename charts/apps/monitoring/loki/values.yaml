@@ -1,0 +1,26 @@
+namespace: monitoring-services
+image: grafana/loki:3.7.11
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: loki
+
+service:
+  type: NodePort
+  ports:
+  - name: http
+    containerPort: 3100
+    externalPort: 3100
+    protocol: TCP
+    nodePort: 31000
+
+storage:
+  appdataBasePath: /srv/appdata/monitoring-services/loki
+  volumes:
+  - name: data
+    subPath: .
+    podPath: /loki
+    type: DirectoryOrCreate
+    readOnly: false
+  # NodePort for out-of-cluster log shippers; binds on the node address, LAN only.

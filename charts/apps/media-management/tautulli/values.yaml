@@ -1,0 +1,25 @@
+namespace: media-management
+image: linuxserver/tautulli:2.19.2
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: tautulli
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8181
+    externalPort: 8181
+    protocol: TCP
+replicas: 1
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/tautulli
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

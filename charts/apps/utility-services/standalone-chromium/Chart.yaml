@@ -1,0 +1,5 @@
+apiVersion: v2
+name: standalone-chromium
+description: Selenium standalone Chromium WebDriver.
+type: application
+version: 0.1.0

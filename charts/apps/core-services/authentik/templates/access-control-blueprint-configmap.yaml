@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-access-control
+  namespace: {{ .Values.namespace }}
+data:
+  application-access.yaml: |
+    version: 1
+    metadata:
+      name: Application access control
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      # Group objects only; membership is managed in Authentik, not in git.
+      - model: authentik_core.group
+        identifiers: {name: plex-users}
+      - model: authentik_core.group
+        identifiers: {name: ArgoCD Admins}
+      - model: authentik_core.group
+        identifiers: {name: ArgoCD Viewers}
+
+      # Entitlement group at order 0, administrators at order 10; bindings are additive.
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, music-assistant]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, plex-users]]}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, music-assistant]], order: 10}
+        attrs: {group: !Find [authentik_core.group, [name, authentik Admins]]}
+
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, seerr]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, plex-users]]}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, seerr]], order: 10}
+        attrs: {group: !Find [authentik_core.group, [name, authentik Admins]]}
+
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, wizarr]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, plex-users]]}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, wizarr]], order: 10}
+        attrs: {group: !Find [authentik_core.group, [name, authentik Admins]]}
+
+      # Infrastructure applications: administrators only.
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, argocd]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, ArgoCD Admins]]}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, pbs]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, authentik Admins]]}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !Find [authentik_core.application, [slug, pve]], order: 0}
+        attrs: {group: !Find [authentik_core.group, [name, authentik Admins]]}

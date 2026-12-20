@@ -1,0 +1,5 @@
+apiVersion: v2
+name: autobrr
+description: Helm chart for the autobrr workload.
+version: 0.1.0
+type: application

@@ -1,0 +1,21 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+project: homelab
+argocdNamespace: core-services
+targetRevision: release
+server: https://kubernetes.default.svc
+namespace: home-automation
+
+vaultAuth:
+  enabled: true
+  url: http://vault.core-services.svc:8200
+  authType: kubernetes
+  mount: kubernetes
+
+syncPolicy:
+  automated:
+    prune: true
+
+frigate:
+  enabled: true
+  path: charts/apps/home-automation/frigate
+

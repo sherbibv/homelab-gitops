@@ -1,0 +1,7 @@
+apiVersion: v2
+name: plex-auto-languages
+description: Plex Auto Languages for media libraries.
+
+type: application
+
+version: 0.1.0

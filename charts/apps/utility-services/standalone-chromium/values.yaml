@@ -1,0 +1,9 @@
+image:
+  repository: selenium/standalone-chromium
+  tag: 4.55.0
+
+service:
+  port: 4444
+
+shm:
+  size: 2Gi

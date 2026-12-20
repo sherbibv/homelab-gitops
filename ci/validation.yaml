@@ -1,0 +1,59 @@
+# Static validation only: these pins do not change any live Application revision.
+kubernetes_version: 1.36.0
+# yannh/kubernetes-json-schema; v1.36.0-standalone-strict verified via GitHub API.
+schema_revision: 8f3a9bddccbbf525cf0ec3580f752659011e1fa8
+
+# Exact apiVersion/kind pairs only. Their spec is NOT schema-validated here.
+# All unlisted kinds must pass strict kubeconform; CRD itself is absent upstream.
+schema_exceptions:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    reason: The pinned upstream Kubernetes schema set omits the CRD resource itself; identity checked only.
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    reason: Argo CD CRD; traversed and source-shape checked by the hierarchy renderer.
+  - apiVersion: argoproj.io/v1alpha1
+    kind: AppProject
+    reason: Argo CD CRD; maintained by the control-plane chart.
+  - apiVersion: secrets.hashicorp.com/v1beta1
+    kind: VaultAuth
+    reason: Vault Secrets Operator CRD; installed by the operator wrapper chart.
+  - apiVersion: secrets.hashicorp.com/v1beta1
+    kind: VaultConnection
+    reason: Vault Secrets Operator CRD; installed by the operator wrapper chart.
+  - apiVersion: secrets.hashicorp.com/v1beta1
+    kind: VaultStaticSecret
+    reason: Vault Secrets Operator CRD; installed by the operator wrapper chart.
+  - apiVersion: networking.alm.homelab/v1
+    kind: IngressRequest
+    reason: Homelab ALM CRD; route requests resolved by the ALM controller.
+  - apiVersion: networking.alm.homelab/v1
+    kind: CertificateRequest
+    reason: Homelab ALM CRD; certificate requests resolved by the ALM controller.
+  - apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    reason: cert-manager CRD; installed by the cert-manager wrapper chart.
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    reason: Traefik CRD; installed by the ingress-controller wrapper chart.
+  - apiVersion: traefik.io/v1alpha1
+    kind: IngressRoute
+    reason: Traefik CRD; installed by the ingress-controller wrapper chart.
+  - apiVersion: traefik.io/v1alpha1
+    kind: TLSOption
+    reason: Traefik CRD; installed by the ingress-controller wrapper chart.
+  - apiVersion: traefik.io/v1alpha1
+    kind: ServersTransport
+    reason: Traefik CRD; installed by the ingress-controller wrapper chart.
+
+# One exact resource identity per entry, bound to the compared baseline HEAD.
+# The API group is empty for core/v1; namespace is empty for cluster-scoped kinds.
+# Stale entries cannot authorize deletions against a later baseline commit.
+# Example (replace with an actual reviewed baseline SHA and identity):
+# - baseline_commit: <full 40-character baseline HEAD SHA>
+#   group: ""
+#   kind: ConfigMap
+#   namespace: utility-services
+#   name: retired-config
+#   reason: Service retired in this PR; data retention reviewed.
+allow_deletions: []

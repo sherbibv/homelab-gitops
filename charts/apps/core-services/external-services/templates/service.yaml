@@ -1,0 +1,16 @@
+{{- $ns := .Values.namespace }}
+{{- range $t := .Values.targets }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $t.name }}
+  namespace: {{ $ns }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: {{ ternary "https" "http" (eq $t.scheme "https") }}
+      port: {{ $t.port }}
+      targetPort: {{ $t.port }}
+      protocol: TCP
+{{- end }}

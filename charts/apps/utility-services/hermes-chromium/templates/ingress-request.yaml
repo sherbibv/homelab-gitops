@@ -1,0 +1,15 @@
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  domainKey: {{ .Values.ingress.domainKey }}
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  subdomain: {{ .Values.ingress.subdomain }}
+  serviceName: hermes-chromium
+  servicePort: http
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ .Values.ingress.tlsSecretName }}

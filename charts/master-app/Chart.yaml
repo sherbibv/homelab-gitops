@@ -1,0 +1,6 @@
+apiVersion: v2
+name: master-app
+description: Creates the top-level Argo CD Applications for the homelab.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

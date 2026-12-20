@@ -1,0 +1,5 @@
+apiVersion: v2
+name: monitoring
+description: App-of-apps group for logging and metrics services.
+type: application
+version: 0.1.0

@@ -1,0 +1,20 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+data:
+  PUID: '1000'
+  PGID: '1000'
+  TZ: Europe/Bucharest
+  # Traefik is the only route in; trust its X-Forwarded-* for per-visitor rate limits,
+  # correct redirect URLs, and the cookie Secure flag (X-Forwarded-Proto).
+  TRUST_PROXY_HEADERS: 'true'
+  # Exactly one proxy hop in front of this app, so every count is 1. Without them
+  # TRUST_PROXY_HEADERS is on with no hops to apply, and Wizarr keeps seeing plain
+  # HTTP from Traefik - which quietly leaves its cookies without the Secure flag.
+  PROXY_FIX_X_FOR: '1'
+  PROXY_FIX_X_PROTO: '1'
+  PROXY_FIX_X_HOST: '1'
+  PROXY_FIX_X_PORT: '1'
+  PROXY_FIX_X_PREFIX: '1'

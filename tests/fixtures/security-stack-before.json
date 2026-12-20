@@ -1,0 +1,741 @@
+{
+  "authentik": {
+    "config": {
+      "secretName": "auth-env",
+      "postgresSecretName": "db-env",
+      "postgresImage": "postgres:18-alpine",
+      "databaseClaim": "db",
+      "mediaClaim": "media",
+      "templatesClaim": "templates",
+      "certsClaim": "certs"
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "authentik-postgresql"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "authentik-postgresql"
+          },
+          "ports": [
+            {
+              "name": "postgres",
+              "port": 5432,
+              "targetPort": "postgres"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "authentik-server"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "authentik-server"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 9000,
+              "targetPort": "http"
+            },
+            {
+              "name": "https",
+              "port": 9443,
+              "targetPort": "https"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "authentik-postgresql"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "authentik-postgresql"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "authentik-postgresql"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "authentik-postgresql",
+                  "image": "postgres:18-alpine",
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "db-env"
+                      }
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "postgres",
+                      "containerPort": 5432
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "database",
+                      "mountPath": "/var/lib/postgresql"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "database",
+                  "persistentVolumeClaim": {
+                    "claimName": "db"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "authentik-server"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "authentik-server"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "authentik-server"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "authentik-server",
+                  "image": "ghcr.io/goauthentik/server:2026.11.0",
+                  "args": [
+                    "server"
+                  ],
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "auth-env"
+                      }
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 9000
+                    },
+                    {
+                      "name": "https",
+                      "containerPort": 9443
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "media",
+                      "mountPath": "/media"
+                    },
+                    {
+                      "name": "templates",
+                      "mountPath": "/templates"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "media",
+                  "persistentVolumeClaim": {
+                    "claimName": "media"
+                  }
+                },
+                {
+                  "name": "templates",
+                  "persistentVolumeClaim": {
+                    "claimName": "templates"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "authentik-worker"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "authentik-worker"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "authentik-worker"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "authentik-worker",
+                  "image": "ghcr.io/goauthentik/server:2026.11.0",
+                  "args": [
+                    "worker"
+                  ],
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "auth-env"
+                      }
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "media",
+                      "mountPath": "/media"
+                    },
+                    {
+                      "name": "templates",
+                      "mountPath": "/templates"
+                    },
+                    {
+                      "name": "certs",
+                      "mountPath": "/certs"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "media",
+                  "persistentVolumeClaim": {
+                    "claimName": "media"
+                  }
+                },
+                {
+                  "name": "templates",
+                  "persistentVolumeClaim": {
+                    "claimName": "templates"
+                  }
+                },
+                {
+                  "name": "certs",
+                  "persistentVolumeClaim": {
+                    "claimName": "certs"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "authentik",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/network-services/security-stack",
+          "helm": {
+            "valuesObject": {
+              "component": "authentik",
+              "enabled": true,
+              "config": {
+                "certsClaim": "certs",
+                "databaseClaim": "db",
+                "mediaClaim": "media",
+                "postgresImage": "postgres:18-alpine",
+                "postgresSecretName": "db-env",
+                "secretName": "auth-env",
+                "templatesClaim": "templates"
+              }
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "network-services"
+        }
+      }
+    }
+  },
+  "crowdsec": {
+    "config": {
+      "configClaim": "cs-config",
+      "dataClaim": "cs-data",
+      "logsClaim": "logs",
+      "secretName": "cs-env"
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "crowdsec"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "crowdsec"
+          },
+          "ports": [
+            {
+              "name": "lapi",
+              "port": 8080,
+              "targetPort": "lapi"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "crowdsec"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "crowdsec"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "crowdsec"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "crowdsec",
+                  "image": "crowdsecurity/crowdsec:v1.8.3",
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "cs-env"
+                      }
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "lapi",
+                      "containerPort": 8080
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/etc/crowdsec"
+                    },
+                    {
+                      "name": "data",
+                      "mountPath": "/var/lib/crowdsec/data"
+                    },
+                    {
+                      "name": "logs",
+                      "mountPath": "/var/log/traefik",
+                      "readOnly": true
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "cs-config"
+                  }
+                },
+                {
+                  "name": "data",
+                  "persistentVolumeClaim": {
+                    "claimName": "cs-data"
+                  }
+                },
+                {
+                  "name": "logs",
+                  "persistentVolumeClaim": {
+                    "claimName": "logs"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "crowdsec",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/network-services/security-stack",
+          "helm": {
+            "valuesObject": {
+              "component": "crowdsec",
+              "enabled": true,
+              "config": {
+                "configClaim": "cs-config",
+                "dataClaim": "cs-data",
+                "logsClaim": "logs",
+                "secretName": "cs-env"
+              }
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "network-services"
+        }
+      }
+    }
+  },
+  "crowdsec-ui": {
+    "config": {
+      "dataClaim": "ui-data",
+      "secretName": "ui-env"
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "crowdsec-ui"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "crowdsec-ui"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 3000,
+              "targetPort": "http"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "crowdsec-ui"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "crowdsec-ui"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "crowdsec-ui"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "crowdsec-ui",
+                  "image": "ghcr.io/theduffman85/crowdsec-web-ui:2026.12.3",
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "ui-env"
+                      }
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 3000
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "data",
+                      "mountPath": "/app/data"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "data",
+                  "persistentVolumeClaim": {
+                    "claimName": "ui-data"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "crowdsec-ui",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/network-services/security-stack",
+          "helm": {
+            "valuesObject": {
+              "component": "crowdsec-ui",
+              "enabled": true,
+              "config": {
+                "dataClaim": "ui-data",
+                "secretName": "ui-env"
+              }
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "network-services"
+        }
+      }
+    }
+  },
+  "traefik": {
+    "config": {
+      "configClaim": "proxy-config",
+      "stateClaim": "proxy-state",
+      "logsClaim": "logs",
+      "secretName": "proxy-env"
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "ct301-traefik"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "ct301-traefik"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 80,
+              "targetPort": "http"
+            },
+            {
+              "name": "https",
+              "port": 443,
+              "targetPort": "https"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "ct301-traefik"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "ct301-traefik"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "ct301-traefik"
+              }
+            },
+            "spec": {
+              "automountServiceAccountToken": false,
+              "containers": [
+                {
+                  "name": "ct301-traefik",
+                  "image": "traefik:v3.8.1",
+                  "envFrom": [
+                    {
+                      "secretRef": {
+                        "name": "proxy-env"
+                      }
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 80
+                    },
+                    {
+                      "name": "https",
+                      "containerPort": 443
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/traefik.yml",
+                      "subPath": "traefik.yml",
+                      "readOnly": true
+                    },
+                    {
+                      "name": "config",
+                      "mountPath": "/config",
+                      "subPath": "dynamic",
+                      "readOnly": true
+                    },
+                    {
+                      "name": "state",
+                      "mountPath": "/acme.json",
+                      "subPath": "acme.json"
+                    },
+                    {
+                      "name": "state",
+                      "mountPath": "/var/lib/traefik-ddns-state",
+                      "subPath": "ddns-state"
+                    },
+                    {
+                      "name": "logs",
+                      "mountPath": "/var/log/traefik"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "proxy-config"
+                  }
+                },
+                {
+                  "name": "state",
+                  "persistentVolumeClaim": {
+                    "claimName": "proxy-state"
+                  }
+                },
+                {
+                  "name": "logs",
+                  "persistentVolumeClaim": {
+                    "claimName": "logs"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "application": {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "Application",
+      "metadata": {
+        "name": "network-traefik",
+        "namespace": "argocd"
+      },
+      "spec": {
+        "project": "homelab",
+        "source": {
+          "repoURL": "https://github.com/sherbibv/homelab-gitops.git",
+          "targetRevision": "main",
+          "path": "charts/apps/network-services/security-stack",
+          "helm": {
+            "valuesObject": {
+              "component": "traefik",
+              "enabled": true,
+              "config": {
+                "configClaim": "proxy-config",
+                "logsClaim": "logs",
+                "secretName": "proxy-env",
+                "stateClaim": "proxy-state"
+              }
+            }
+          }
+        },
+        "destination": {
+          "server": "https://kubernetes.default.svc",
+          "namespace": "network-services"
+        }
+      }
+    }
+  }
+}

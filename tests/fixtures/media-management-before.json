@@ -1,0 +1,1925 @@
+{
+  "autobrr": {
+    "values": {
+      "app": "autobrr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "autobrr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "autobrr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "autobrr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 7474,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "autobrr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "autobrr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "autobrr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "autobrr",
+                  "image": "ghcr.io/autobrr/autobrr:v1.92.0",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 7474,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "autobrr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "agregarr": {
+    "values": {
+      "app": "agregarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "agregarr-config",
+        "movies": "agregarr-movies",
+        "tv": "agregarr-tv"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "agregarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "agregarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 7171,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "agregarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "agregarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "agregarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "agregarr",
+                  "image": "agregarr/agregarr:v2.4.2",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 7171,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/app/config"
+                    },
+                    {
+                      "name": "movies",
+                      "mountPath": "/data/movies"
+                    },
+                    {
+                      "name": "tv",
+                      "mountPath": "/data/tv"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "agregarr-config"
+                  }
+                },
+                {
+                  "name": "movies",
+                  "persistentVolumeClaim": {
+                    "claimName": "agregarr-movies"
+                  }
+                },
+                {
+                  "name": "tv",
+                  "persistentVolumeClaim": {
+                    "claimName": "agregarr-tv"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "bazarr": {
+    "values": {
+      "app": "bazarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "bazarr-config",
+        "movies": "bazarr-movies",
+        "tv": "bazarr-tv"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "bazarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "bazarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 6767,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "bazarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "bazarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "bazarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "bazarr",
+                  "image": "linuxserver/bazarr:1.6.2",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "DOCKER_MODS",
+                      "value": "wayller/bazarr-mod-subsync:latest"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 6767,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "movies",
+                      "mountPath": "/movies"
+                    },
+                    {
+                      "name": "tv",
+                      "mountPath": "/tv"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "bazarr-config"
+                  }
+                },
+                {
+                  "name": "movies",
+                  "persistentVolumeClaim": {
+                    "claimName": "bazarr-movies"
+                  }
+                },
+                {
+                  "name": "tv",
+                  "persistentVolumeClaim": {
+                    "claimName": "bazarr-tv"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "flaresolverr": {
+    "values": {
+      "app": "flaresolverr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "flaresolverr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "flaresolverr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "flaresolverr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8191,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "flaresolverr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "flaresolverr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "flaresolverr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "flaresolverr",
+                  "image": "ghcr.io/flaresolverr/flaresolverr:v3.5.2",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 8191,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "flaresolverr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "maintainerr": {
+    "values": {
+      "app": "maintainerr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "maintainerr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "maintainerr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "maintainerr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 6246,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "maintainerr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "maintainerr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "maintainerr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "maintainerr",
+                  "image": "ghcr.io/maintainerr/maintainerr:3.33.0",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 6246,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/opt/data"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "maintainerr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "pasta": {
+    "values": {
+      "app": "pasta",
+      "workloadEnabled": true,
+      "claims": {},
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "pasta"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "pasta"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 80,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "pasta"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "pasta"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "pasta"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "pasta",
+                  "image": "cglatot/pasta:3.0.0",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 80,
+                      "protocol": "TCP"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "plex-auto-languages": {
+    "values": {
+      "app": "plex-auto-languages",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "plex-auto-languages-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ],
+      "plex": {
+        "url": "http://plex.example",
+        "tokenSecretKeyRef": {
+          "name": "existing-secret",
+          "key": "token"
+        }
+      }
+    },
+    "objects": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "plex-auto-languages"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "plex-auto-languages"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "plex-auto-languages"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "plex-auto-languages",
+                  "image": "remirigal/plex-auto-languages:v1.2.3",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    },
+                    {
+                      "name": "PLEX_URL",
+                      "value": "http://plex.example"
+                    },
+                    {
+                      "name": "PLEX_TOKEN",
+                      "valueFrom": {
+                        "secretKeyRef": {
+                          "key": "token",
+                          "name": "existing-secret"
+                        }
+                      }
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "plex-auto-languages-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "plextraktsync": {
+    "values": {
+      "app": "plextraktsync",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "plextraktsync-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "plextraktsync"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "plextraktsync"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "plextraktsync"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "plextraktsync",
+                  "image": "lscr.io/linuxserver-labs/plextraktsync:0.35.24-ls225",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "plextraktsync-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "profilarr": {
+    "values": {
+      "app": "profilarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "profilarr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "profilarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "profilarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 6868,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "profilarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "profilarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "profilarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "profilarr",
+                  "image": "ghcr.io/dictionarry-hub/profilarr:2.3.1",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 6868,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "profilarr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "prowlarr": {
+    "values": {
+      "app": "prowlarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "prowlarr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "prowlarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "prowlarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 9696,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "prowlarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "prowlarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "prowlarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "prowlarr",
+                  "image": "linuxserver/prowlarr:3.1.0",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 9696,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "prowlarr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "qbittorrent": {
+    "values": {
+      "app": "qbittorrent",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "qbittorrent-config",
+        "downloads": "qbittorrent-downloads"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "qbittorrent"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "qbittorrent"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8080,
+              "targetPort": "http",
+              "protocol": "TCP"
+            },
+            {
+              "name": "torrent-tcp",
+              "port": 6881,
+              "targetPort": "torrent-tcp",
+              "protocol": "TCP"
+            },
+            {
+              "name": "torrent-udp",
+              "port": 6881,
+              "targetPort": "torrent-udp",
+              "protocol": "UDP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "qbittorrent"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "qbittorrent"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "qbittorrent"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "qbittorrent",
+                  "image": "linuxserver/qbittorrent:5.3.1",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "WEBUI_PORT",
+                      "value": "8080"
+                    },
+                    {
+                      "name": "TORRENTING_PORT",
+                      "value": "6881"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 8080,
+                      "protocol": "TCP"
+                    },
+                    {
+                      "name": "torrent-tcp",
+                      "containerPort": 6881,
+                      "protocol": "TCP"
+                    },
+                    {
+                      "name": "torrent-udp",
+                      "containerPort": 6881,
+                      "protocol": "UDP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "downloads",
+                      "mountPath": "/downloads"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "qbittorrent-config"
+                  }
+                },
+                {
+                  "name": "downloads",
+                  "persistentVolumeClaim": {
+                    "claimName": "qbittorrent-downloads"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "qui": {
+    "values": {
+      "app": "qui",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "qui-config",
+        "downloads": "qui-downloads"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "qui"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "qui"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 7476,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "qui"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "qui"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "qui"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "qui",
+                  "image": "ghcr.io/autobrr/qui:v1.37",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 7476,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "downloads",
+                      "mountPath": "/downloads"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "qui-config"
+                  }
+                },
+                {
+                  "name": "downloads",
+                  "persistentVolumeClaim": {
+                    "claimName": "qui-downloads"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "radarr": {
+    "values": {
+      "app": "radarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "radarr-config",
+        "media": "radarr-media"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "radarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "radarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 7878,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "radarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "radarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "radarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "radarr",
+                  "image": "linuxserver/radarr:7.0.3",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 7878,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "media",
+                      "mountPath": "/media"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "radarr-config"
+                  }
+                },
+                {
+                  "name": "media",
+                  "persistentVolumeClaim": {
+                    "claimName": "radarr-media"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "seerr": {
+    "values": {
+      "app": "seerr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "seerr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "seerr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "seerr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 5055,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "seerr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "seerr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "seerr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "seerr",
+                  "image": "ghcr.io/seerr-team/seerr:v3.5.2",
+                  "env": [
+                    {
+                      "name": "LOG_LEVEL",
+                      "value": "debug"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 5055,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/app/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "seerr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sonarr": {
+    "values": {
+      "app": "sonarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "sonarr-config",
+        "media": "sonarr-media"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "sonarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "sonarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8989,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "sonarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "sonarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "sonarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "sonarr",
+                  "image": "linuxserver/sonarr:4.0.20",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 8989,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    },
+                    {
+                      "name": "media",
+                      "mountPath": "/media"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "sonarr-config"
+                  }
+                },
+                {
+                  "name": "media",
+                  "persistentVolumeClaim": {
+                    "claimName": "sonarr-media"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tautulli": {
+    "values": {
+      "app": "tautulli",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "tautulli-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "tautulli"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "tautulli"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8181,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "tautulli"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "tautulli"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "tautulli"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "tautulli",
+                  "image": "linuxserver/tautulli:2.19.2",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 8181,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "tautulli-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "watchstate": {
+    "values": {
+      "app": "watchstate",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "watchstate-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ],
+      "watchstateUid": 1234
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "watchstate"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "watchstate"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 8080,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "watchstate"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "watchstate"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "watchstate"
+              }
+            },
+            "spec": {
+              "securityContext": {
+                "runAsUser": 1234,
+                "runAsGroup": 1234
+              },
+              "containers": [
+                {
+                  "name": "watchstate",
+                  "image": "ghcr.io/arabcoders/watchstate:v1.11.1",
+                  "env": [
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 8080,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/config"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "watchstate-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "wizarr": {
+    "values": {
+      "app": "wizarr",
+      "workloadEnabled": true,
+      "claims": {
+        "config": "wizarr-config"
+      },
+      "env": [
+        {
+          "name": "EXTRA_SETTING",
+          "value": "test-value"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "wizarr"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "wizarr"
+          },
+          "ports": [
+            {
+              "name": "http",
+              "port": 5690,
+              "targetPort": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      },
+      {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "wizarr"
+        },
+        "spec": {
+          "replicas": 1,
+          "strategy": {
+            "type": "Recreate"
+          },
+          "selector": {
+            "matchLabels": {
+              "app": "wizarr"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "wizarr"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "wizarr",
+                  "image": "ghcr.io/wizarrrr/wizarr:v2026.12.0",
+                  "env": [
+                    {
+                      "name": "PUID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "PGID",
+                      "value": "1000"
+                    },
+                    {
+                      "name": "DISABLE_BUILTIN_AUTH",
+                      "value": "false"
+                    },
+                    {
+                      "name": "TRUST_PROXY_HEADERS",
+                      "value": "true"
+                    },
+                    {
+                      "name": "EXTRA_SETTING",
+                      "value": "test-value"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "name": "http",
+                      "containerPort": 5690,
+                      "protocol": "TCP"
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "config",
+                      "mountPath": "/data/database"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "config",
+                  "persistentVolumeClaim": {
+                    "claimName": "wizarr-config"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

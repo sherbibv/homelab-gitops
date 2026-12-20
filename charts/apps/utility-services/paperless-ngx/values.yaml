@@ -1,0 +1,97 @@
+namespace: utility-services
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: paperless-ngx
+  tlsSecretName: paperless-ngx-tls
+components:
+  paperless-ngx:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1
+    envSecret: paperless-ngx-vault
+    secretEnv:
+      PAPERLESS_DBPASS:
+        secretName: postgres-paperless-ngx-vault
+        key: POSTGRES_PASSWORD
+    env:
+      COMPOSE_PROJECT_NAME: paperless
+      PAPERLESS_OCR_LANGUAGE: ron
+      PAPERLESS_OCR_LANGUAGES: ron
+      PAPERLESS_TIME_ZONE: Europe/Bucharest
+    ports:
+      - {name: http, port: 8000, protocol: TCP}
+    mounts:
+      - {name: data, path: /usr/src/paperless/data, claim: data}
+      - {name: media, path: /usr/src/paperless/media, claim: media}
+      - {name: export, path: /usr/src/paperless/export, claim: export}
+      - {name: consume, path: /usr/src/paperless/consume, claim: consume}
+    # Django answers 400 to any Host it does not know, and the kubelet sends the pod IP,
+    # so the probe presents the hostname the app already trusts instead of weakening ALLOWED_HOSTS.
+    probes:
+      startupProbe:
+        httpGet:
+          path: /
+          port: http
+          httpHeaders:
+            - {name: Host, value: "localhost:8000"}
+        failureThreshold: 36
+        periodSeconds: 5
+        timeoutSeconds: 5
+      readinessProbe:
+        httpGet:
+          path: /
+          port: http
+          httpHeaders:
+            - {name: Host, value: "localhost:8000"}
+        failureThreshold: 3
+        periodSeconds: 10
+        timeoutSeconds: 5
+  postgres-paperless-ngx:
+    image: postgres:19-alpine
+    envSecret: postgres-paperless-ngx-vault
+    env:
+      TZ: Europe/Bucharest
+    ports:
+      - {name: pg, port: 5432, protocol: TCP}
+    mounts:
+      - {name: pgdata, path: /var/lib/postgresql, claim: pgdata}
+    probes:
+      startupProbe:
+        exec:
+          command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432"]
+        failureThreshold: 24
+        periodSeconds: 5
+        timeoutSeconds: 5
+      readinessProbe:
+        exec:
+          command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432"]
+        failureThreshold: 3
+        periodSeconds: 10
+        timeoutSeconds: 5
+  redis-paperless-ngx:
+    image: redis:8.12.2
+    env:
+      TZ: Europe/Bucharest
+    ports:
+      - {name: redis, port: 6379, protocol: TCP}
+    mounts:
+      - {name: redis, path: /data, claim: redis}
+    probes:
+      startupProbe:
+        exec:
+          command: ["redis-cli", "ping"]
+        failureThreshold: 24
+        periodSeconds: 5
+        timeoutSeconds: 5
+      readinessProbe:
+        exec:
+          command: ["redis-cli", "ping"]
+        failureThreshold: 3
+        periodSeconds: 10
+        timeoutSeconds: 5
+claims:
+  data: paperless-ngx-data
+  media: paperless-ngx-media
+  export: paperless-ngx-export
+  consume: paperless-ngx-consume
+  pgdata: postgres-paperless-ngx-pgdata
+  redis: redis-paperless-ngx-redis

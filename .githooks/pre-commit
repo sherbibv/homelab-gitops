@@ -1,0 +1,13 @@
+#!/bin/sh
+# Refuse a commit that introduces the home domain. The domain belongs in Vault
+# (kv/domains -> homeDomain) and reaches the cluster through homelab-alm.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+if [ -z "${HOME_DOMAIN:-}" ]; then
+    echo "domain leak check skipped: set HOME_DOMAIN to enable" >&2
+    exit 0
+fi
+if ! python3 -m unittest tests.test_domain_leak >/dev/null 2>&1; then
+    echo "domain leak check failed: python3 -m unittest tests.test_domain_leak -v" >&2
+    exit 1
+fi

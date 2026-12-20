@@ -1,0 +1,63 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+targetRevision: release
+project: homelab
+argocdNamespace: core-services
+server: https://kubernetes.default.svc
+namespace: core-services
+
+syncPolicy:
+  automated:
+    prune: true
+
+certManager:
+  enabled: true
+  path: charts/apps/core-services/cert-manager
+
+externalServices:
+  enabled: true
+  path: charts/apps/core-services/external-services
+
+vault:
+  enabled: true
+  path: charts/apps/core-services/vault
+
+vaultSecretsOperator:
+  enabled: true
+  path: charts/apps/core-services/vault-secrets-operator
+
+vaultConfig:
+  enabled: true
+  path: charts/apps/core-services/vault-config
+
+traefik:
+  enabled: true
+  path: charts/apps/core-services/traefik
+
+homelabAlm:
+  enabled: true
+  path: charts/apps/core-services/homelab-alm
+
+
+authentik:
+  enabled: true
+  path: charts/apps/core-services/authentik
+
+crowdsec:
+  enabled: true
+  path: charts/apps/core-services/crowdsec
+
+crowdsec-ui:
+  enabled: true
+  path: charts/apps/core-services/crowdsec-ui
+
+pgadmin:
+  enabled: true
+  path: charts/apps/core-services/pgadmin
+
+argocd:
+  enabled: true
+  path: charts/apps/core-services/argocd
+
+intelGpuPlugin:
+  enabled: true
+  path: charts/apps/core-services/intel-gpu-plugin

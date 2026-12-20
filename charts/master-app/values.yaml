@@ -1,0 +1,44 @@
+repoUrl: https://github.com/sherbibv/homelab-gitops.git
+targetRevision: release
+project: homelab
+argocdNamespace: core-services
+server: https://kubernetes.default.svc
+
+syncPolicy:
+  automated:
+    prune: true
+    selfHeal: true
+
+coreServices:
+  enabled: true
+  namespace: core-services
+  path: charts/app-of-apps/core-services
+
+mediaManagement:
+  enabled: true
+  namespace: media-management
+  path: charts/app-of-apps/media-management
+
+mediaServices:
+  enabled: true
+  namespace: media-services
+  path: charts/app-of-apps/media-services
+
+homeAutomation:
+  enabled: true
+  namespace: home-automation
+  path: charts/app-of-apps/home-automation
+
+utilityServices:
+  enabled: true
+  namespace: utility-services
+  path: charts/app-of-apps/utility-services
+
+monitoring:
+  # Off: the overhead outweighed the value. Data stays under /srv/appdata/monitoring-services.
+  enabled: false
+  # The group Application keeps the name `monitoring` so a namespace rename updates
+  # in place.
+  name: monitoring
+  namespace: monitoring-services
+  path: charts/app-of-apps/monitoring

@@ -1,0 +1,90 @@
+# https://github.com/grafana/helm-charts/blob/main/charts/grafana/values.yaml
+namespace: &namespace monitoring-services
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: grafana
+
+grafana:
+  image:
+    repository: grafana/grafana
+    tag: 13.4.0
+  namespaceOverride: *namespace
+  assertNoLeakedSecrets: false
+  admin:
+    existingSecret: grafana-vault
+    userKey: adminUser
+    passwordKey: adminPassword
+  envValueFrom:
+    GF_SERVER_ROOT_URL:
+      secretKeyRef:
+        name: grafana-vault
+        key: GF_SERVER_ROOT_URL
+  initChownData:
+    enabled: false
+  replicas: 1
+  revisionHistoryLimit: 1
+  service:
+    type: ClusterIP
+    port: 3000
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: 3000
+    initialDelaySeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 5
+  ingress:
+    enabled: false
+  persistence:
+    enabled: true
+    storageClassName: manual
+    existingClaim: grafana-data-pvc
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Loki
+        type: loki
+        url: http://loki:3100
+        access: proxy
+        isDefault: false
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+      - name: default
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+  grafana.ini:
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+    server:
+      root_url: "https://%(domain)s"
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+      label: grafana_dashboard
+      labelValue: "1"
+      skipReload: true
+
+
+
+
+
+
+
+
+
+
+
+
+

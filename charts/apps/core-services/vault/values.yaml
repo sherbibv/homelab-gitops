@@ -1,0 +1,40 @@
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: vault
+  tlsSecretName: vault-tls
+vaultDataPath: /srv/appdata/core-services/vault/data
+
+vault:
+  global:
+    enabled: true
+  injector:
+    enabled: true
+    replicas: 1
+    # Chart 0.35.0 defaults to required pod anti-affinity. On this single-node
+    # cluster the replacement pod can never schedule, so the injector rollout
+    # sticks with one Pending pod forever.
+    affinity: ""
+    # Recreate deletes the old injector pod before creating the new one. With
+    # RollingUpdate the old pod's required anti-affinity blocks its replacement.
+    strategy:
+      type: Recreate
+  server:
+    standalone:
+      enabled: true
+    ha:
+      enabled: false
+    dataStorage:
+      enabled: true
+      size: 2Gi
+      storageClass: manual
+    auditStorage:
+      enabled: false
+  ui:
+    enabled: true
+    serviceType: ClusterIP
+unseal:
+  enabled: true
+  secretName: vault-unseal-keys
+  image: hashicorp/vault:2.2.2

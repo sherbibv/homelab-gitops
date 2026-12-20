@@ -1,0 +1,21 @@
+image:
+  repository: linuxserver/changedetection.io
+  tag: 0.71.3
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: changedetection
+  tlsSecretName: changedetection-tls
+service:
+  port: 5000
+application:
+  puid: "1000"
+  pgid: "1000"
+  timeZone: Europe/Bucharest
+  locale: en_US.UTF-8
+webdriver:
+  url: http://standalone-chromium:4444
+persistence:
+  size: 1Gi
+  storageClass: manual
+  hostPath: /srv/appdata/utility-services/changedetection

@@ -1,0 +1,15 @@
+{{- $name := "flaresolverr" }}
+{{- with .Values.ports }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    {{- range . }}
+    - {name: {{ .name }}, port: {{ .port }}, targetPort: {{ .name }}, protocol: {{ .protocol }}}
+    {{- end }}
+{{- end }}

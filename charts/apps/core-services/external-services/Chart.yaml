@@ -1,0 +1,5 @@
+apiVersion: v2
+name: external-services
+description: Routes for services that live outside the cluster
+type: application
+version: 0.1.0

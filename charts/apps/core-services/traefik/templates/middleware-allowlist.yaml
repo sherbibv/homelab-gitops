@@ -1,0 +1,18 @@
+{{- /* Cloudflare-only plus the LAN, mirroring the cloudflare-only middleware of the
+       Docker-era Traefik. ipAllowList compares the connection peer, so with Cloudflare
+       in front the peer is Cloudflare itself and a direct-to-origin visitor is refused. */}}
+{{- $cf := .Values.traefik.ports.web.forwardedHeaders.trustedIPs }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cloudflare-or-lan
+  namespace: {{ .Values.namespace }}
+spec:
+  ipAllowList:
+    sourceRange:
+{{- range $cf }}
+      - {{ . | quote }}
+{{- end }}
+{{- range .Values.allowList.localRanges }}
+      - {{ . | quote }}
+{{- end }}

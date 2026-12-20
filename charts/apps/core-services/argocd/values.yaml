@@ -1,0 +1,120 @@
+namespace: core-services
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: argocd
+
+# consumed by the wrapper templates (ingress + certificate)
+service:
+  name: argocd-server
+  port: http
+
+# argo-cd: settings for the upstream chart, which is a dependency.
+argo-cd:
+  namespaceOverride: core-services
+  fullnameOverride: argocd
+
+  configs:
+    # argocd-cmd-params-cm: the ConfigMap Argo CD 2.5+ reads these from.
+    params:
+      server.insecure: "true"
+      controller.log.level: warn
+      reposerver.log.level: warn
+      server.log.level: warn
+
+    cm:
+      # Local username/password login is disabled; use Authentik OIDC.
+      admin.enabled: "false"
+      # Set from Vault by the PostSync hook; never hard-code the home domain here.
+      url: ""
+      # EndpointSlice must stay reconcilable: external targets are selector-less Services.
+      resource.exclusions: |
+        - apiGroups:
+          - coordination.k8s.io
+          kinds:
+          - Lease
+        - apiGroups:
+          - authentication.k8s.io
+          - authorization.k8s.io
+          kinds:
+          - SelfSubjectReview
+          - TokenReview
+          - LocalSubjectAccessReview
+          - SelfSubjectAccessReview
+          - SelfSubjectRulesReview
+          - SubjectAccessReview
+        - apiGroups:
+          - certificates.k8s.io
+          kinds:
+          - CertificateSigningRequest
+        - apiGroups:
+          - cert-manager.io
+          kinds:
+          - CertificateRequest
+      resource.customizations.ignoreResourceUpdates.ConfigMap: |
+        jqPathExpressions:
+          # Ignore the cluster-autoscaler status
+          - '.metadata.annotations."cluster-autoscaler.kubernetes.io/last-updated"'
+          # Ignore the annotation of the legacy Leases election
+          - '.metadata.annotations."control-plane.alpha.kubernetes.io/leader"'
+      resource.customizations.ignoreResourceUpdates.Endpoints: |
+        jsonPointers:
+          - /metadata
+          - /subsets
+      resource.customizations.ignoreResourceUpdates.all: |
+        jsonPointers:
+          - /status
+      resource.customizations.ignoreResourceUpdates.apps_ReplicaSet: |
+        jqPathExpressions:
+          - '.metadata.annotations."deployment.kubernetes.io/desired-replicas"'
+          - '.metadata.annotations."deployment.kubernetes.io/max-replicas"'
+          - '.metadata.annotations."rollout.argoproj.io/desired-replicas"'
+      resource.customizations.ignoreResourceUpdates.argoproj.io_Application: |
+        jqPathExpressions:
+          - '.metadata.annotations."notified.notifications.argoproj.io"'
+          - '.metadata.annotations."argocd.argoproj.io/refresh"'
+          - '.metadata.annotations."argocd.argoproj.io/hydrate"'
+          - '.operation'
+      resource.customizations.ignoreResourceUpdates.argoproj.io_Rollout: |
+        jqPathExpressions:
+          - '.metadata.annotations."notified.notifications.argoproj.io"'
+      resource.customizations.ignoreResourceUpdates.autoscaling_HorizontalPodAutoscaler: |
+        jqPathExpressions:
+          - '.metadata.annotations."autoscaling.alpha.kubernetes.io/behavior"'
+          - '.metadata.annotations."autoscaling.alpha.kubernetes.io/conditions"'
+          - '.metadata.annotations."autoscaling.alpha.kubernetes.io/metrics"'
+          - '.metadata.annotations."autoscaling.alpha.kubernetes.io/current-metrics"'
+      resource.customizations.ignoreResourceUpdates.discovery.k8s.io_EndpointSlice: |
+        jsonPointers:
+          - /metadata
+          - /endpoints
+          - /ports
+      oidc.config: |
+        name: Authentik
+        issuer: $argocd-vault:dex.authentik.issuer
+        clientID: $argocd-vault:dex.authentik.clientId
+        enablePKCEAuthentication: true
+        requestedScopes: ["openid", "profile", "email", "offline_access"]
+        requestedIDTokenClaims: {"groups": {"essential": true}}
+        enableUserInfoGroups: true
+        userInfoCacheExpiration: "5m"
+        refreshTokenThreshold: "30s"
+    rbac:
+      policy.csv: |
+        g, ArgoCD Admins, role:admin
+        g, ArgoCD Viewers, role:readonly
+    secret:
+      # Keep the existing argocd-secret; letting the chart create it rotates its keys.
+      createSecret: false
+
+  repoServer:
+    env:
+      - name: ARGOCD_URL
+        valueFrom:
+          secretKeyRef:
+            name: argocd-vault
+            key: ARGOCD_URL
+
+  notifications:
+    logLevel: warn

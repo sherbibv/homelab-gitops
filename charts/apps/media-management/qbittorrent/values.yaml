@@ -1,0 +1,53 @@
+namespace: media-management
+image: linuxserver/qbittorrent:5.3.1
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: qbittorrent
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8383
+    externalPort: 8383
+    protocol: TCP
+
+resources:
+  limits:
+    cpu: 2
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-1/downloads
+    podPath: /downloads
+    readOnly: false
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-1
+    identity: media-1
+  appdataBasePath: /srv/appdata/media-management/qbittorrent
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false
+
+# Pinned: Kubernetes assigns NodePorts dynamically and strategic merge merges the port lists.
+peerServiceUdp:
+  port: 6881
+  nodePort: 32314
+  externalTrafficPolicy: Local
+
+peerService:
+  type: NodePort
+  externalTrafficPolicy: Local
+  ports:
+  - name: tcp
+    containerPort: 6881
+    externalPort: 6881
+    nodePort: 32313
+    protocol: TCP
+

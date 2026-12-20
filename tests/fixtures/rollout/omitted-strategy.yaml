@@ -1,0 +1,25 @@
+# Unsafe: a single writer on a PVC with the implicit default strategy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fixture-omitted-strategy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-omitted-strategy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-omitted-strategy
+    spec:
+      containers:
+      - name: app
+        image: example/app:1.0.0
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: fixture-config

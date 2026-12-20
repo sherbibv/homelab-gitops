@@ -1,0 +1,15 @@
+image: linuxserver/pairdrop:1.11.3
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: pairdrop
+  tlsSecretName: pairdrop-tls
+port: 3000
+env:
+  PUID: "1000"
+  PGID: "1000"
+  TZ: "S<TIMEZONE)"
+  RATE_LIMIT: "false"
+  WS_FALLBACK: "false"
+  DEBUG_MODE: "false"

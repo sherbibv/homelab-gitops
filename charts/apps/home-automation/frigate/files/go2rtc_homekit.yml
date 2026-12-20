@@ -1,0 +1,11 @@
+homekit:
+  pinky_c210:
+    name: Pinky Camera C210 Frigate
+    pin: "{FRIGATE_HOMEKIT_PIN}"
+    pairings:
+      - "{FRIGATE_HOMEKIT_PAIRING}"
+  pinky_c260_h264:
+    name: Pinky Camera C260 Frigate H264
+    pin: "{FRIGATE_HOMEKIT_PIN}"
+    pairings:
+      - "{FRIGATE_HOMEKIT_PAIRING}"

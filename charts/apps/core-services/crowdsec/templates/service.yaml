@@ -1,0 +1,18 @@
+{{- /* The LAPI answers on <release>-service from the upstream chart, but the
+       bouncer middleware and the CrowdSec web UI both address it as `crowdsec`
+       (the UI's URL is a Vault value, so renaming it is its own change). This
+       alias selects the upstream LAPI pods and keeps that name stable. */}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    k8s-app: crowdsec
+    type: lapi
+    version: v1
+  ports:
+    - {name: lapi, port: 8080, targetPort: 8080, protocol: TCP}
+    - {name: metrics, port: 6060, targetPort: 6060, protocol: TCP}

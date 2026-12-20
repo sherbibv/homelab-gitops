@@ -1,0 +1,30 @@
+# Unsafe: an explicit rolling update on a single writer.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fixture-explicit-rolling-update
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-explicit-rolling-update
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-explicit-rolling-update
+    spec:
+      containers:
+      - name: app
+        image: example/app:1.0.0
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: fixture-config

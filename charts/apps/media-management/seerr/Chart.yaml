@@ -1,0 +1,5 @@
+apiVersion: v2
+name: seerr
+description: Helm chart for the seerr workload.
+version: 0.1.0
+type: application

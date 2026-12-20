@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb-speedtest-tracker
+spec:
+  selector:
+    app.kubernetes.io/name: mariadb-speedtest-tracker
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql

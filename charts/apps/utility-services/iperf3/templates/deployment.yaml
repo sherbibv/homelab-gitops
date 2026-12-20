@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: iperf3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: iperf3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: iperf3
+    spec:
+      containers:
+        - name: iperf3
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          args:
+            - -s
+          ports:
+            - name: iperf3-tcp
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+            - name: iperf3-udp
+              containerPort: {{ .Values.service.port }}
+              protocol: UDP
+          # No HTTP surface: a socket on the TCP port is the only honest check. No liveness — iperf3 sits idle.
+          startupProbe:
+            tcpSocket:
+              port: iperf3-tcp
+            failureThreshold: 36
+            periodSeconds: 5
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: iperf3-tcp
+            failureThreshold: 3
+            periodSeconds: 10
+            timeoutSeconds: 5

@@ -1,0 +1,19 @@
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  domainKey: {{ .Values.ingress.domainKey }}
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  serviceName: {{ .Release.Name }}-server
+  servicePort: http
+  subdomain: {{ .Values.ingress.subdomain }}
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ .Release.Name }}-certificate-secret
+  middlewares:
+    - name: {{ .Release.Name }}-client-ip
+      namespace: {{ .Values.namespace }}
+    - name: {{ .Release.Name }}-oidc-token-slash
+      namespace: {{ .Values.namespace }}

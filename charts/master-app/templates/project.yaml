@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ .Values.project }}
+  namespace: {{ .Values.argocdNamespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+spec:
+  description: Homelab GitOps applications.
+  sourceRepos:
+    - {{ .Values.repoUrl }}
+  destinations:
+    - namespace: argocd
+      server: {{ .Values.server }}
+    - namespace: kube-system
+      server: {{ .Values.server }}
+    - namespace: core-services
+      server: {{ .Values.server }}
+    - namespace: media-management
+      server: {{ .Values.server }}
+    - namespace: media-services
+      server: {{ .Values.server }}
+    - namespace: home-automation
+      server: {{ .Values.server }}
+    - namespace: utility-services
+      server: {{ .Values.server }}
+    - namespace: monitoring-services
+      server: {{ .Values.server }}
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

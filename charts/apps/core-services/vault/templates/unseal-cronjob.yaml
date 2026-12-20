@@ -1,0 +1,63 @@
+{{- if .Values.unseal.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vault-unseal
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: vault-unseal
+spec:
+  # Vault seals whenever its pod sandbox is recreated, so a watchdog unseals it.
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            fsGroup: 100
+          containers:
+            - name: unseal
+              image: {{ .Values.unseal.image }}
+              env:
+                - name: VAULT_ADDR
+                  value: http://vault.{{ .Release.Namespace }}.svc:8200
+                - name: HOME
+                  value: /tmp
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  sealed=$(vault status -format=json 2>/dev/null | sed -n 's/.*"sealed": *\([a-z]*\).*/\1/p' || echo true)
+                  if [ "$sealed" != "false" ]; then
+                    for i in 1 2 3; do
+                      vault operator unseal "$(cat /keys/key$i)" >/dev/null
+                    done
+                    echo "vault was sealed: unseal submitted"
+                  else
+                    echo "vault already unsealed"
+                  fi
+              volumeMounts:
+                - name: keys
+                  mountPath: /keys
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+          volumes:
+            - name: keys
+              secret:
+                secretName: {{ .Values.unseal.secretName }}
+                defaultMode: 0444
+{{- end }}

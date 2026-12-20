@@ -1,0 +1,58 @@
+namespace: home-automation
+image: ghcr.io/blakeblackshear/frigate:0.18.4
+
+# Credentials come from Vault via VaultStaticSecret as FRIGATE_* env vars.
+envSecret: frigate-vault
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: frigate
+  tlsSecretName: frigate-tls
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 5000
+    externalPort: 5000
+    protocol: TCP
+  - name: p8554
+    containerPort: 8554
+    externalPort: 8554
+    protocol: TCP
+  - name: p8971
+    containerPort: 8971
+    externalPort: 8971
+    protocol: TCP
+
+replicas: 1
+
+# ffmpeg hardware acceleration on the Intel iGPU passed through to this VM
+gpu: true
+gpuDevice:
+  resourceName: gpu.intel.com/i915
+  supplementalGroups: [44, 992]
+
+# HomeKit needs mDNS and a LAN-reachable HAP listener, hence host networking.
+hostNetwork: true
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-2/nvr/frigate
+    podPath: /media/frigate
+    readOnly: false
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-2
+    identity: media-2
+  appdataBasePath: /srv/appdata/home-automation/frigate
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false
+
+env:
+  TZ: Europe/Bucharest

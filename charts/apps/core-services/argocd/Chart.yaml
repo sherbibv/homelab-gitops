@@ -1,0 +1,10 @@
+apiVersion: v2
+name: argocd
+description: Argo CD for the homelab, pinned to the upstream chart (Renovate manages the bump)
+type: application
+version: 1.0.0
+appVersion: "v3.5.2"
+dependencies:
+  - name: argo-cd
+    version: 10.20.12
+    repository: https://argoproj.github.io/argo-helm

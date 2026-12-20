@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/corentinth/it-tools
+  tag: 2024.10.22-7ca5933
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: it-tools
+  tlsSecretName: it-tools-tls
+service:
+  port: 80

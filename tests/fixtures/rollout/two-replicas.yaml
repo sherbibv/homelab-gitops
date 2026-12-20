@@ -1,0 +1,28 @@
+# Unsafe: Recreate cannot help when more than one replica runs at once.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fixture-two-replicas
+spec:
+  replicas: 2
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-two-replicas
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-two-replicas
+    spec:
+      containers:
+      - name: app
+        image: example/app:1.0.0
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: fixture-config

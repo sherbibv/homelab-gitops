@@ -1,0 +1,95 @@
+namespace: core-services
+issuerName: letsencrypt-cloudflare
+
+# Target addresses live in Vault (kv/core-services/external-targets), not in git.
+endpoints:
+  vaultPath: core-services/external-targets
+  secretName: external-endpoint-addresses
+  image: alpine/k8s:1.37.4
+  intervalSeconds: 30
+
+# Backends outside the cluster. `names` lists the forms a target answers on:
+# `internal` is <subdomain>.<homeDomain>, `public` is <subdomain>.<publicDomain>,
+# both resolved from Vault by homelab-alm. A `serverName` target is reached by IP,
+# so its certificate must be pinned: those two render their route here instead of
+# through an IngressRequest, which cannot carry a ServersTransport.
+targets:
+  - {name: proxmox, port: 8006, scheme: https, serverName: pve-1.local, names: [public, internal]}
+  # internal only: PBS stays off the internet. Its web UI is reachable on
+  # pbs.k8s.<homeDomain> from the LAN (and over the tailnet) and nowhere else.
+  - {name: pbs, port: 8007, scheme: https, serverName: pbs-1.local, names: [internal]}
+  - {name: tvheadend, port: 9981, scheme: http, names: [public, internal]}
+  - {name: home-assistant, port: 8123, scheme: http, names: [internal]}
+  - {name: unifi, port: 443, scheme: https, insecure: true, names: [internal]}
+  - {name: termix, port: 80, scheme: http, names: [internal]}
+  - {name: hermes, port: 9120, scheme: http, names: [internal]}
+
+backendCAs: |
+  -----BEGIN CERTIFICATE-----
+  MIIF3TCCA8WgAwIBAgIUV/i1UjgdYN83pVJYpAokYTFqDSYwDQYJKoZIhvcNAQEL
+  BQAwdjEkMCIGA1UEAwwbUHJveG1veCBWaXJ0dWFsIEVudmlyb25tZW50MS0wKwYD
+  VQQLDCRhZjNkOWRiYS0zMmQwLTQyODEtODRmNS1kMTYwZDZjNmNjNDMxHzAdBgNV
+  BAoMFlBWRSBDbHVzdGVyIE1hbmFnZXIgQ0EwHhcNMjYxMTAzMDIxMDE3WhcNMzYx
+  MDMxMDIxMDE3WjB2MSQwIgYDVQQDDBtQcm94bW94IFZpcnR1YWwgRW52aXJvbm1l
+  bnQxLTArBgNVBAsMJGFmM2Q5ZGJhLTMyZDAtNDI4MS04NGY1LWQxNjBkNmM2Y2M0
+  MzEfMB0GA1UECgwWUFZFIENsdXN0ZXIgTWFuYWdlciBDQTCCAiIwDQYJKoZIhvcN
+  AQEBBQADggIPADCCAgoCggIBAOUCiKyLMf1WQzwAnVRIZ17z+zPpes9hmT1mvr/U
+  vW/un0fXlWNV1V+D9wKJWynbNITAnJ+SYvMWujGMvDpdZ338QopG3rQYN1SKBoJc
+  ltgCGRyWakvGM/85WXbCtqbrUgrUH10jiHWg4trqj82sJEdO/d0MLUtMteHE3e5q
+  6argPRhc2dVxCXTUVgdzbEQLhAaya8aYKEEjEqM4PxboW022iBqgG7qYSMElrC0r
+  CQPazUm6U50DD2t9UbC+a8WfCO38mRpCkJDszoxlEPl4kRb3ms9ujQ6k9/JJ16E8
+  cOq3AYuhTe0FAjZS5TB/L9xMP3SkJPIQlKixy0lUBL9PtuwaBdreCob6RP1hu56l
+  HvkRfdd3vS5PM/ZFdY2ScmfFBa5YRFK3Rr1xBXJ9ygQ9D/a4JBOedUwrl1837UtA
+  ujhOExHKhjGGczjO5EL4BrBNCf4xBj2FWe8L9g2ru+kZ0haSMHNFqx+sttgacP1p
+  rCPM3eWFllzdFZhtxvXT1pzDhfI/UMPWDzRJimsf+BlszEBjGpaeS6/M/rUeiS6c
+  vntdOSkKVAecBy8a75J3pcd9a7QTXsXu7G9/Lz7pbgbzlQpFPvswzBHzVeyKD3lW
+  4oPaZ6vuzFPx4MTP1dJfTAE1cUq/glI/yYLWQsBwJISVpzOWvnXRbxJEhu5ffqRk
+  RBGrAgMBAAGjYzBhMB0GA1UdDgQWBBT0yZRAoe64Z03AkrinCYTeoWNS2DAfBgNV
+  HSMEGDAWgBT0yZRAoe64Z03AkrinCYTeoWNS2DAPBgNVHRMBAf8EBTADAQH/MA4G
+  A1UdDwEB/wQEAwIBBjANBgkqhkiG9w0BAQsFAAOCAgEAEPee1HB4ij/uVnAqWWjU
+  5PnAGG6iUbsYFJnFT1/QZkqMyYINz5f/oK6cAoWsVn5uiwIPtcOVmsyLXbSRT99T
+  QLDahTxFunVFd+xYbXuCxKKdrWRLBWJ49r7WeR1wQnI821GD8tOx6NU+A/3fqKk2
+  xgaCg68wAxFqdohkWsJxeGgcrxnLxTkwjpcCgUI7K/m4K6Sn0+nkpqSCWnQgmpgq
+  zC/b0rYwgtE+h23T7yKmcsKWmgLEgA84B3Y0yFS32/4iP5M8Z6jSGI8qmvNPfVfc
+  MLJG9Dgn1ApHymyjyXk58mLETQjQFpOAmfZS2Ug44/+KZNWKtipaZqPruzdA+mnB
+  GK6kyDzVwjP1qoO5AEdRdQK3MiLym67qXZpO39838XmkcZGD1qN0QnLGUe8J/jJK
+  /ioFpe22uCvS1nCVfIbaymqxoYsmnYBccHqy2mfynl3N9lQv+dUNwIDo8+VSWUvg
+  g+hDETlB5TWVx6tg2aKwDIof8yueb9rnfb+dZX7tIN3VFifLBo1mXx2AiJtCVNTv
+  Vnx2oi6vs4/DWNCG0P3FGn9ML/k7UZNg908TSGg5DtW1zvmCySNEOMvjtjY4ShnU
+  9PCWMzrd7IqjLvGosswZEqmdhZJUDFh5WTADPkLYXSFHfVuZctVuSxoFshwj66L/
+  1zfpi8Ud86z11b8K2IbhJis=
+  -----END CERTIFICATE-----
+  -----BEGIN CERTIFICATE-----
+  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
+  -----END CERTIFICATE-----

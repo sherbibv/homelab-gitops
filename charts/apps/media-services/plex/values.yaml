@@ -1,0 +1,57 @@
+namespace: media-services
+image: linuxserver/plex:1.43.6
+
+# One shared Intel GPU allocation; numeric groups match the node's DRM devices.
+gpuDevice:
+  resourceName: gpu.intel.com/i915
+  supplementalGroups: [44, 992]
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: plex
+
+  publicDomain:
+    key: publicDomain
+    path: kv/data/domains
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 32400
+    externalPort: 32400
+    protocol: TCP
+  # A second Service for LAN clients (TVs, phones at home) so their playback stays
+  # on the LAN instead of hairpinning out through Cloudflare. The ingress keeps
+  # using the ClusterIP Service above; nothing routes to this one.
+  local:
+    enabled: true
+    type: LoadBalancer
+    # Preserve the client address on this LAN-only service (see the template note).
+    externalTrafficPolicy: Local
+
+resources:
+  requests:
+    cpu: 250m
+  limits:
+    cpu: 4
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-1/movies
+    podPath: /movies
+    readOnly: true
+  - hostPath: /mnt/media-1/series
+    podPath: /tv
+    readOnly: true
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-1
+    identity: media-1
+  appdataBasePath: /srv/appdata/media-services/plex
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

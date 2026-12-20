@@ -1,0 +1,5 @@
+apiVersion: v2
+name: homepage
+description: Minimal Homepage dashboard for the homelab test cluster.
+type: application
+version: 0.1.0

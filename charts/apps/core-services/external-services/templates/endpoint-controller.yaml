@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: external-endpoint-sync
+  namespace: {{ .Values.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: external-endpoint-sync
+  namespace: {{ .Values.namespace }}
+rules:
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: external-endpoint-sync
+  namespace: {{ .Values.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: external-endpoint-sync
+subjects:
+  - kind: ServiceAccount
+    name: external-endpoint-sync
+    namespace: {{ .Values.namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: external-endpoint-sync-script
+  namespace: {{ .Values.namespace }}
+data:
+  sync.sh: |
+{{ .Files.Get "files/sync.sh" | replace "__NAMESPACE__" .Values.namespace | replace "__INTERVAL__" (toString .Values.endpoints.intervalSeconds) | indent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-endpoint-sync
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: external-endpoint-sync
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: external-endpoint-sync
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: external-endpoint-sync
+      annotations:
+        # restart on config change; a mounted ConfigMap never restarts a running script
+        checksum/script: {{ .Files.Get "files/sync.sh" | sha256sum }}
+        checksum/targets: {{ .Values.targets | toYaml | sha256sum }}
+    spec:
+      serviceAccountName: external-endpoint-sync
+      containers:
+        - name: sync
+          image: {{ .Values.endpoints.image }}
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          command: ["/bin/bash", "/scripts/sync.sh"]
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+            - name: addresses
+              mountPath: /addresses
+              readOnly: true
+            - name: spec
+              mountPath: /spec
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: script
+          configMap:
+            name: external-endpoint-sync-script
+            defaultMode: 0555
+        - name: addresses
+          secret:
+            secretName: {{ .Values.endpoints.secretName }}
+            optional: true
+        - name: spec
+          configMap:
+            name: external-endpoint-spec

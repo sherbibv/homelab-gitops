@@ -1,0 +1,18 @@
+{{- range .Values.storage.volumes }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pv
+  labels:
+    release: {{ $.Release.Name }}-{{ .name }}
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: {{ $.Values.storage.appdataBasePath }}{{ if ne .subPath "." }}/{{ .subPath }}{{ end }}
+    type: {{ .type | default "DirectoryOrCreate" }}
+{{- end }}

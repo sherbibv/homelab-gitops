@@ -1,0 +1,14 @@
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  domainKey: {{ .Values.ingress.domainKey }}
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  subdomain: {{ .Values.ingress.subdomain }}
+  serviceName: netbootxyz
+  servicePort: http
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ .Values.ingress.tlsSecretName }}

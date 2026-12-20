@@ -1,0 +1,21 @@
+{{- $volumes := list
+  (dict "name" "data" "size" "10Gi" "hostPath" "/srv/appdata/monitoring-services/grafana" "storageClass" "manual")
+-}}
+{{- range $volumes }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pv
+  labels:
+    release: {{ $.Release.Name }}-{{ .name }}
+spec:
+  storageClassName: {{ .storageClass }}
+  capacity:
+    storage: 700Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: {{ .hostPath }}
+    type: DirectoryOrCreate
+{{- end }}

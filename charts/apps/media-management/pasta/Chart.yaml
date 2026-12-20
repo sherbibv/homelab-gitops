@@ -1,0 +1,7 @@
+apiVersion: v2
+name: pasta
+description: Pasta media-management service.
+
+type: application
+
+version: 0.1.0

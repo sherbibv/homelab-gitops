@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-master
+  namespace: core-services
+  labels:
+    app.kubernetes.io/part-of: homelab
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sherbibv/homelab-gitops.git
+    targetRevision: release
+    path: charts/master-app
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: core-services
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - Replace=true

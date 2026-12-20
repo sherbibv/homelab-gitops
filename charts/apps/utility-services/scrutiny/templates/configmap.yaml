@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scrutiny-config
+data:
+  TZ: {{ .Values.application.timeZone | quote }}
+  SCRUTINY_WEB_INFLUXDB_HOST: influxdb-scrutiny

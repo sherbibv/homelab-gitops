@@ -1,0 +1,8 @@
+cert-manager:
+  crds:
+    enabled: true
+  # Let's Encrypt occasionally returns a false 404 at ACME finalize when a read
+  # hits a lagging replica. cert-manager's default retry backoff is 1h; retry
+  # after 5m so transient finalize errors self-heal.
+  extraArgs:
+    - --certificate-request-minimum-backoff-duration=5m

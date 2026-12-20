@@ -1,0 +1,32 @@
+namespace: media-management
+image: linuxserver/sonarr:4.0.20
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: sonarr
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8989
+    externalPort: 8989
+    protocol: TCP
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-1
+    podPath: /media
+    readOnly: false
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-1
+    identity: media-1
+  appdataBasePath: /srv/appdata/media-management/sonarr
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

@@ -1,0 +1,16 @@
+{{- if .Values.ingress }}
+apiVersion: networking.alm.homelab/v1
+kind: IngressRequest
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  domainKey: {{ .Values.ingress.domainKey }}
+  vaultPath: {{ .Values.ingress.vaultPath }}
+  subdomain: {{ .Values.ingress.subdomain }}
+  serviceName: {{ .Release.Name }}
+  servicePort: http
+  entrypoints:
+    - websecure
+  tls:
+    secretName: {{ .Values.ingress.tlsSecretName }}
+{{- end }}

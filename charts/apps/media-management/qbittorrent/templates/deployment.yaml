@@ -1,0 +1,150 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}
+  strategy:
+    type: Recreate
+  replicas: 1
+  revisionHistoryLimit: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      volumes:
+      {{- range $index, $val := $.Values.storage.volumes }}
+      - name: {{ $val.name }}
+        persistentVolumeClaim:
+          claimName: {{ $.Release.Name }}-{{ $val.name }}-pvc
+      {{- end }}
+      {{- range $i, $v := (default list .Values.storage.mediaVolumes) }}
+      - name: media-{{ $i }}
+        hostPath:
+          path: {{ $v.hostPath }}
+          type: Directory
+      {{- end }}
+      {{- $disks := (default list .Values.storage.mediaDisks) }}
+      # Read-only disk roots for the identity guard; markers are provisioned on the host.
+      {{- range $i, $v := $disks }}
+      - name: disk-{{ $i }}
+        hostPath:
+          path: {{ $v.hostPath }}
+          type: Directory
+      {{ end }}
+      {{- if $disks }}
+      initContainers:
+      # Fail closed: an unmounted disk leaves a directory that type: Directory accepts.
+      - name: verify-media-disks
+        image: {{ .Values.image }}
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: MEDIA_GUARD_CONFIG
+          value: /config-guard
+        - name: MEDIA_GUARD_DISKS
+          value: {{ range $i, $v := $disks }}{{ printf "/disk-%d=%s " $i $v.identity }}{{ end }}
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          # media-mount-guard v1
+          # Fail closed: an unmounted disk leaves a plain directory that hostPath
+          # `type: Directory` accepts, and a swapped disk satisfies every path check.
+          set -eu
+          config_dev=$(stat -c %d "$MEDIA_GUARD_CONFIG")
+          fail() { echo "media-guard: $*" >&2; exit 1; }
+          [ -n "${MEDIA_GUARD_DISKS:-}" ] || fail "MEDIA_GUARD_DISKS is empty"
+          for pair in $MEDIA_GUARD_DISKS; do
+            mount=${pair%%=*}
+            want=${pair#*=}
+            [ -d "$mount" ] || fail "$mount is not a directory"
+            [ "$(stat -c %d "$mount")" != "$config_dev" ] || fail "$mount sits on the root filesystem (disk not mounted)"
+            marker="$mount/.media-disk-identity"
+            [ -f "$marker" ] || fail "$marker is missing (disk not mounted, or never provisioned)"
+            [ "$(tr -d '[:space:]' < "$marker")" = "$want" ] || fail "$marker does not name $want"
+            echo "media-guard: $mount is $want"
+          done
+        volumeMounts:
+        - name: {{ (index $.Values.storage.volumes 0).name }}
+          mountPath: /config-guard
+          readOnly: true
+        {{- range $i, $v := $disks }}
+        - name: disk-{{ $i }}
+          mountPath: /disk-{{ $i }}
+          readOnly: true
+        {{ end }}
+      {{- end }}
+      containers:
+      - name: {{ .Release.Name }}
+        image: {{ .Values.image }}
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            cpu: {{ .Values.resources.limits.cpu }}
+        envFrom:
+        - configMapRef:
+            name: {{ .Release.Name }}
+        ports:
+        {{- range $key, $val := $.Values.service.ports }}
+        - containerPort: {{ $val.containerPort }}
+          name: {{ $val.name }}
+          protocol: {{ $val.protocol }}
+        {{ end -}}
+        {{- range $key, $val := $.Values.peerService.ports }}
+        - containerPort: {{ $val.containerPort }}
+          name: {{ $val.name }}
+          protocol: {{ $val.protocol }}
+        {{ end -}}
+        volumeMounts:
+        {{- range $i, $v := (default list .Values.storage.mediaVolumes) }}
+        - name: media-{{ $i }}
+          mountPath: {{ $v.podPath }}
+          {{- if $v.subPath }}
+          subPath: {{ $v.subPath }}
+          {{- end }}
+          readOnly: {{ $v.readOnly | default false }}
+        {{- end }}
+        {{- range $index, $val := $.Values.storage.volumes }}
+        - mountPath: {{ $val.podPath }}
+          name: {{ $val.name }}
+        {{ end -}}
+        # The login page answers 200 on /; before this only a `curl` exit code did the judging.
+        startupProbe:
+          httpGet:
+            path: /
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 24
+          periodSeconds: 5
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 3
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: {{ (index .Values.service.ports 0).name }}
+          failureThreshold: 3
+          periodSeconds: 20
+          timeoutSeconds: 5

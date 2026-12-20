@@ -1,0 +1,27 @@
+# Safe: a read-only consumer of shared data is not a writer, so the default
+# strategy is fine and the sweep must not demand Recreate for it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fixture-read-only-claim
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fixture-read-only-claim
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fixture-read-only-claim
+    spec:
+      containers:
+      - name: app
+        image: example/app:1.0.0
+        volumeMounts:
+        - name: media
+          mountPath: /media
+          readOnly: true
+      volumes:
+      - name: media
+        persistentVolumeClaim:
+          claimName: fixture-media

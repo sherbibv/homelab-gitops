@@ -1,0 +1,4 @@
+title = "Homelab static validation"
+
+[extend]
+useDefault = true

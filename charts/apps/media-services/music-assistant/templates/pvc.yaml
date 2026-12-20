@@ -1,0 +1,19 @@
+{{- $volumes := list
+  (dict "name" "data" "size" .Values.persistence.size "hostPath" .Values.persistence.hostPath "storageClass" .Values.persistence.storageClass)
+-}}
+{{- range $volumes }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pvc
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+spec:
+  storageClassName: {{ .storageClass }}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .size }}
+  volumeName: {{ $.Release.Name }}-{{ .name }}-pv
+{{- end }}

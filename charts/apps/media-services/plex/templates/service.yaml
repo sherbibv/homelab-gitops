@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  {{- range $key, $val := $.Values.service.ports }}
+  - port: {{ $val.externalPort }}
+    targetPort: {{ $val.name }}
+    name: {{ $val.name }}
+    protocol: {{ $val.protocol }}
+  {{ end -}}
+  selector:
+    app.kubernetes.io/name: {{ .Release.Name }}
+{{- if and .Values.service.local .Values.service.local.enabled }}
+{{- /* Publishes the media port straight on the node for clients on the LAN.
+       Without it, home devices resolve the public hostname and their playback
+       hairpins through Cloudflare: proxied video, and Plex sees a Cloudflare edge
+       address instead of the viewer, so its local/remote detection and per-client
+       bandwidth logic are wrong. Nothing routes to this Service - the ingress
+       keeps using the ClusterIP one above. It binds port 32400 on the node's LAN
+       address, so a router port forward pointing here would make Plex directly
+       internet-reachable, bypassing Cloudflare; check the firewall before
+       enabling it on a network where that matters. */}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-local
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.local.type | default "LoadBalancer" }}
+{{- with .Values.service.local.externalTrafficPolicy }}
+  # Keeps the client's own address: without this the load-balancer SNATs the
+  # source, Plex sees a pod-network address and reports every LAN session as WAN,
+  # which also puts it under the remote-streaming limits. Local is safe here
+  # because the cluster is a single node.
+  externalTrafficPolicy: {{ . }}
+{{- end }}
+  ports:
+  {{- range $key, $val := $.Values.service.ports }}
+  - port: {{ $val.externalPort }}
+    targetPort: {{ $val.name }}
+    name: {{ $val.name }}
+    protocol: {{ $val.protocol }}
+  {{ end -}}
+  selector:
+    app.kubernetes.io/name: {{ .Release.Name }}
+{{- end }}

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-stage-settings
+  namespace: {{ .Values.namespace }}
+data:
+  authentication-stage-settings.yaml: |
+    version: 1
+    metadata:
+      name: Authentication stage settings
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      # hours=12 form only: other duration shapes break the flow executor.
+      - model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+        identifiers:
+          name: default-authentication-mfa-validation
+        attrs:
+          last_auth_threshold: hours=12

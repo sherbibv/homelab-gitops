@@ -1,0 +1,41 @@
+{{- $name := "argocd" }}
+{{- $config := index .Values $name }}
+{{- if $config.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Values.argocdNamespace }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ .Values.project }}
+  destination:
+    namespace: {{ .Values.namespace }}
+    server: {{ .Values.server }}
+  source:
+    repoURL: {{ .Values.repoUrl }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: {{ $config.path }}
+  ignoreDifferences:
+    - group: ""
+      kind: ConfigMap
+      name: argocd-cm
+      jsonPointers:
+        - /data/url
+  syncPolicy:
+    automated:
+      # Prune off: this Application owns the control plane; removals are manual.
+      prune: false
+    # retry must be a sibling of automated; nested inside it the API server drops it.
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      # server-side apply: client-side would drop fields the chart does not render
+      - ServerSideApply=true
+{{- end }}

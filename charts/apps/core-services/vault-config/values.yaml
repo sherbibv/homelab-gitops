@@ -1,0 +1,5 @@
+vault:
+  address: http://vault.core-services.svc:8200
+  authMount: kubernetes
+  role: core-services
+serviceAccountName: core-services-sa

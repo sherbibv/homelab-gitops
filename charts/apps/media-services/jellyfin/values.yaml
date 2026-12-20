@@ -1,0 +1,56 @@
+namespace: media-services
+image: jellyfin/jellyfin:12.4
+
+# One shared Intel GPU allocation; numeric groups match the node's DRM devices.
+gpuDevice:
+  resourceName: gpu.intel.com/i915
+  supplementalGroups: [44, 992]
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: jellyfin
+
+  publicDomain:
+    key: publicDomain
+    path: kv/data/domains
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8096
+    externalPort: 8096
+    protocol: TCP
+  - name: https
+    containerPort: 8920
+    externalPort: 8920
+    protocol: TCP
+  - name: media
+    containerPort: 7359
+    externalPort: 7359
+    protocol: UDP
+
+resources:
+  limits:
+    memory: 3Gi
+    # 1.5Gi OOM-killed library scans; 3Gi holds.
+
+storage:
+  mediaVolumes:
+  - hostPath: /mnt/media-1/movies
+    podPath: /data/movies
+    readOnly: true
+  - hostPath: /mnt/media-1/series
+    podPath: /data/tvshows
+    readOnly: true
+  # The filesystem each media mount must live on; a marker at the disk root proves it.
+  mediaDisks:
+  - hostPath: /mnt/media-1
+    identity: media-1
+  appdataBasePath: /srv/appdata/media-services/jellyfin
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

@@ -1,0 +1,19 @@
+{{- $ns := .Values.namespace }}
+{{- /* One certificate per name a target answers on: homelab-alm reads the domain
+       from Vault, so no host is written here. */ -}}
+{{- range $t := .Values.targets }}
+{{- range $kind := $t.names }}
+---
+apiVersion: networking.alm.homelab/v1
+kind: CertificateRequest
+metadata:
+  name: {{ $t.name }}-{{ $kind }}-certificaterequest
+  namespace: {{ $ns }}
+spec:
+  domainKey: {{ ternary "publicDomain" "homeDomain" (eq $kind "public") }}
+  subdomain: {{ $t.subdomain | default $t.name }}
+  secretName: {{ $t.name }}-{{ $kind }}-tls
+  issuerName: {{ $.Values.issuerName }}
+  issuerKind: ClusterIssuer
+{{- end }}
+{{- end }}

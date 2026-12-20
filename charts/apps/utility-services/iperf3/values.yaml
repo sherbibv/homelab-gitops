@@ -1,0 +1,7 @@
+image:
+  repository: mlabbe/iperf3
+  tag: 3.16-r0
+
+service:
+  port: 5201
+  nodePort: 30520

@@ -1,0 +1,14 @@
+{{- if .Values.vaultAuth.enabled }}
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: vaultauth-{{ .Values.namespace }}
+  namespace: {{ .Values.namespace }}
+spec:
+  method: {{ .Values.vaultAuth.authType }}
+  mount: {{ .Values.vaultAuth.mount }}
+  vaultConnectionRef: vaultconnection-{{ .Values.namespace }}
+  kubernetes:
+    role: {{ .Values.namespace }}
+    serviceAccount: {{ .Values.namespace }}-sa
+{{- end }}
