@@ -49,6 +49,6 @@ When the repository uses branch protection/rulesets, `release` must still allow 
 
 - Seed `release` at the initial validated commit **before** enabling protection or setting `RELEASE_PROMOTION_ENABLED=true`; validation fails closed if `release` is absent when promotion is enabled.
 - Protect `main` with pull requests and the required `charts` validation check.
-- Protect `release` against deletion and commit rewrites, but allow the GitHub Actions app as a bypass actor for the promotion push. If the ruleset requires pull requests on `release`, include the same bypass or promotion will fail.
+- Protect `release` against deletion and non-fast-forward updates. Keep the ruleset free of a pull-request requirement unless a bypass-capable actor exists: the promotion job uses `GITHUB_TOKEN` and a fast-forward `--force-with-lease` push. On a personal repository GitHub Actions cannot be added as a ruleset bypass actor, so a pull-request rule on `release` blocks CI promotion; use an organization/personal ruleset with a suitable bypass actor if you require PRs on `release`.
 - The promotion script verifies fast-forward ancestry and uses `--force-with-lease` as a compare-and-swap before pushing. Test the first promotion after enabling the ruleset; if the ruleset rejects the lease even for a fast-forward update, adjust that rule rather than bypassing validation.
 - Keep `RELEASE_PROMOTION_ENABLED` off until the ruleset and seed are verified. After enabling it, confirm the release readback equals the tested `main` SHA.
