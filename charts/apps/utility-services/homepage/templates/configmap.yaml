@@ -41,6 +41,10 @@ data:
             icon: /icons/uptime-kuma.png
             href: https://uptime.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
             description: Service monitoring
+            widget:
+              type: uptimekuma
+              url: http://uptime-kuma.utility-services.svc.cluster.local:3001
+              slug: homelab
         - Speedtest:
             icon: /icons/speedtest-tracker.png
             href: https://speedtest.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}

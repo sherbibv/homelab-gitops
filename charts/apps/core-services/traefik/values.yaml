@@ -4,10 +4,13 @@ namespace: core-services
 # exposed on the websecure entrypoint but limited to LAN source ranges
 dashboardEnabled: true
 dashboardSubdomain: traefik-dashboard
-# The dashboard is local-only: the LAN and the tailnet, not arbitrary RFC1918.
+# The dashboard is local-only: the LAN, the tailnet and in-cluster callers (the
+# Uptime Kuma monitor arrives with its pod address), not arbitrary RFC1918.
 dashboardAllowList:
   - 10.69.0.0/16      # the LAN
   - 100.64.0.0/10     # Tailscale CGNAT
+  - 10.42.0.0/16      # pod network (in-cluster monitors and widgets)
+  - 10.43.0.0/16      # service network
 
 ingress:
   domainKey: homeDomain

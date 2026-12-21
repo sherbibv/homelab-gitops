@@ -53,6 +53,10 @@ class TraefikManagementTest(unittest.TestCase):
         self.assertNotIn("10.0.0.0/8", ranges)
         self.assertNotIn("172.16.0.0/12", ranges)
         self.assertNotIn("192.168.0.0/16", ranges)
+        # In-cluster callers (the Uptime Kuma monitor) reach the route with
+        # their pod address, not a LAN peer.
+        for cidr in ("10.42.0.0/16", "10.43.0.0/16"):
+            self.assertIn(cidr, ranges)
 
     def test_management_entrypoint_is_not_published(self):
         service = next(d for d in render()

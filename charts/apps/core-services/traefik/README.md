@@ -4,7 +4,7 @@ Traefik is the cluster ingress controller and node load balancer. Application ro
 
 ## Management dashboard
 
-The dashboard is enabled by `dashboardEnabled` on `dashboardSubdomain` and restricted by `dashboardAllowList` at the middleware. Keep the allowlist to the actual LAN/tailnet ranges; do not broaden it to generic RFC1918 or `0.0.0.0/0`. Do not publish the dashboard route publicly.
+The dashboard is enabled by `dashboardEnabled` on `dashboardSubdomain` and restricted by `dashboardAllowList` at the middleware. Keep the allowlist to the actual LAN/tailnet ranges plus the pod and service networks in-cluster monitors call from; do not broaden it to generic RFC1918 or `0.0.0.0/0`. Do not publish the dashboard route publicly.
 
 ## Access controls and CrowdSec
 

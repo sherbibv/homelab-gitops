@@ -17,7 +17,7 @@ Templates reference Vault values with Homepage's `{{ "{{HOMEPAGE_VAR_*}}" }}` sy
 ## Links vs widgets
 
 - **Bookmark `href`** is opened by the browser, so it must use a browser-resolvable ingress hostname built from `HOMEPAGE_VAR_CLUSTER_DOMAIN` (or the public domain variable where applicable).
-- **Widget `url`** is fetched by Homepage inside the cluster, so use the Service DNS name such as `http://<service>.<namespace>.svc.cluster.local:<port>`. Do not use a private IP from another node or a browser-only hostname for a widget.
+- **Widget `url`** is fetched by Homepage inside the cluster, so use the Service DNS name such as `http://<service>.<namespace>.svc.cluster.local:<port>`. Do not use a private IP from another node or a browser-only hostname for a widget. The Uptime Kuma widget also needs the published status-page `slug` (the path segment after `/status/`), which lives in Uptime Kuma's database rather than in this chart; verify the status page exists before changing the slug.
 
 ## Storage
 
