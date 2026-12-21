@@ -38,7 +38,7 @@ def repo(image):
 
 class NetworkMigrationTests(unittest.TestCase):
     def test_leaf_charts_render_without_a_switch(self):
-        for chart in (CORE / 'crowdsec', CORE / 'crowdsec-ui', UTIL / 'netronome'):
+        for chart in (CORE / 'crowdsec', CORE / 'crowdsec-ui'):
             with self.subTest(chart=chart.name):
                 self.assertTrue(docs(render(chart)))
 
@@ -217,12 +217,6 @@ class NetworkMigrationTests(unittest.TestCase):
         self.assertIn('pbs-internal-certificaterequest', certs)
         self.assertNotIn('pbs-public-certificaterequest', certs)
 
-    def test_netronome_matches_live(self):
-        items = docs(render(UTIL / 'netronome', {'enabled': True}))
-        pod = deploy(items, 'netronome')['spec']['template']['spec']
-        self.assertEqual(pod['securityContext'], {'runAsUser': 0, 'runAsGroup': 0, 'fsGroup': 0})
-        self.assertEqual(pod['volumes'][0]['persistentVolumeClaim']['claimName'], 'netronome-config')
-
     def test_group_registers_security_apps_as_applications(self):
         items = docs(render(PARENT))
         apps = {a['metadata']['name']: a for a in items if a['kind'] == 'Application'}
@@ -240,13 +234,14 @@ class NetworkMigrationTests(unittest.TestCase):
                 self.assertEqual(app['spec']['source']['path'], path)
                 self.assertNotIn('helm', app['spec']['source'])
 
-    def test_utility_group_owns_netronome_and_flaresolverr(self):
+    def test_utility_group_owns_flaresolverr(self):
         util = ROOT / 'charts/app-of-apps/utility-services'
         apps = {a['metadata']['name']: a for a in docs(render(util)) if a['kind'] == 'Application'}
-        self.assertIn('netronome', apps)
         self.assertIn('flaresolverr', apps)
-        self.assertEqual(apps['netronome']['spec']['source']['path'], 'charts/apps/utility-services/netronome')
+        self.assertEqual(apps['flaresolverr']['spec']['source']['path'], 'charts/apps/utility-services/flaresolverr')
         self.assertNotIn('pgadmin', apps)
+        self.assertNotIn('netronome', apps)
+        self.assertNotIn('netbootxyz', apps)
 
 
 if __name__ == '__main__':

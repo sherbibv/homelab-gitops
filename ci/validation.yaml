@@ -56,4 +56,82 @@ schema_exceptions:
 #   namespace: utility-services
 #   name: retired-config
 #   reason: Service retired in this PR; data retention reviewed.
-allow_deletions: []
+allow_deletions:
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: ConfigMap
+    namespace: "utility-services"
+    name: netbootxyz-config
+    reason: netbootxyz retired; rendered config retired with the chart.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: netbootxyz-assets-pv
+    reason: netbootxyz retired; hostPath data under /srv/appdata/utility-services/netbootxyz retained.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: netbootxyz-config-pv
+    reason: netbootxyz retired; hostPath data under /srv/appdata/utility-services/netbootxyz retained.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "utility-services"
+    name: netbootxyz-assets-pvc
+    reason: netbootxyz retired; hostPath data retained.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "utility-services"
+    name: netbootxyz-config-pvc
+    reason: netbootxyz retired; hostPath data retained.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: Service
+    namespace: "utility-services"
+    name: netbootxyz
+    reason: netbootxyz retired.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: ""
+    kind: Service
+    namespace: "utility-services"
+    name: netronome
+    reason: netronome retired.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "apps"
+    kind: Deployment
+    namespace: "utility-services"
+    name: netbootxyz
+    reason: netbootxyz retired.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "apps"
+    kind: Deployment
+    namespace: "utility-services"
+    name: netronome
+    reason: netronome retired.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: netbootxyz
+    reason: netbootxyz retired; Application removed from utility-services app-of-apps.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: netronome
+    reason: netronome retired; Application removed from utility-services app-of-apps.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "networking.alm.homelab"
+    kind: CertificateRequest
+    namespace: "utility-services"
+    name: netbootxyz-certificaterequest
+    reason: netbootxyz retired.
+  - baseline_commit: "ffe5aa068f930090fda773eb9f363ca25b696299"
+    group: "networking.alm.homelab"
+    kind: IngressRequest
+    namespace: "utility-services"
+    name: netbootxyz
+    reason: netbootxyz retired.

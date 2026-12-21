@@ -60,10 +60,6 @@ data:
             icon: /icons/unifi.png
             href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
             description: Unifi console
-        - Grafana:
-            icon: /icons/grafana.png
-            href: https://grafana.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Monitoring dashboard
         - Argo CD:
             icon: /icons/argo-cd.png
             href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
@@ -72,6 +68,14 @@ data:
             icon: /icons/vault.png
             href: https://vault.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/ui/
             description: Secrets management
+        - Authentik:
+            icon: /icons/authentik.png
+            href: https://auth.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Identity provider
+        - Traefik:
+            icon: /icons/traefik.png
+            href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
+            description: Ingress controller
     - Media management:
         - Sonarr:
             icon: /icons/sonarr.png

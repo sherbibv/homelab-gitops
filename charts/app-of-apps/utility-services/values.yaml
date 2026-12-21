@@ -40,10 +40,6 @@ filebrowser:
   enabled: true
   path: charts/apps/utility-services/filebrowser
 
-netbootxyz:
-  enabled: true
-  path: charts/apps/utility-services/netbootxyz
-
 
 standaloneChromium:
   enabled: true
@@ -69,10 +65,6 @@ vaultAuth:
   authType: kubernetes
   mount: kubernetes
   role: utility-services
-
-netronome:
-  enabled: true
-  path: charts/apps/utility-services/netronome
 
 flaresolverr:
   enabled: true

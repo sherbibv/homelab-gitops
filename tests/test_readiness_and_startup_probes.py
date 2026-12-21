@@ -39,7 +39,6 @@ PILOT = {
     ('media-management/autobrr', 'autobrr'): {'port': 'http', 'path': '/'},
     ('core-services/crowdsec-ui', 'crowdsec-web-ui'): {'port': 'http', 'path': '/'},
     ('utility-services/flaresolverr', 'flaresolverr'): {'port': 'http', 'path': '/health'},
-    ('utility-services/netronome', 'netronome'): {'port': 'http', 'path': '/health'},
     ('utility-services/pairdrop', 'pairdrop'): {'port': 'http', 'path': '/'},
     # batch 4
     ('core-services/authentik', 'postgres'): {'exec': 'pg_isready'},

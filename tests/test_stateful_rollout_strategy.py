@@ -83,10 +83,6 @@ WRITERS = {
         "Browser profile on a PVC.",
     "charts/apps/utility-services/homepage":
         "Config and icons on a PVC; edits are written back to the same files.",
-    "charts/apps/utility-services/netbootxyz":
-        "Config and generated boot assets on PVCs.",
-    "charts/apps/utility-services/netronome":
-        "SQLite database on a PVC.",
     "charts/apps/utility-services/paperless-ngx":
         "PostgreSQL, Redis and document directories on PVCs.",
     "charts/apps/utility-services/scrutiny":
@@ -116,7 +112,7 @@ TRANSITIONED = [
     ("media-management", "seerr"), ("media-management", "sonarr"),
     ("media-management", "tautulli"), ("media-management", "watchstate"),
     ("media-management", "wizarr"), ("utility-services", "homepage"),
-    ("utility-services", "netbootxyz"), ("utility-services", "scrutiny"),
+    ("utility-services", "scrutiny"),
 ]
 
 WORKLOAD_KINDS = ("Deployment", "StatefulSet")
