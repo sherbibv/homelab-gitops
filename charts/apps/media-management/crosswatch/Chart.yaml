@@ -1,0 +1,6 @@
+apiVersion: v2
+name: crosswatch
+description: Synchronize watchlists, history, ratings and progress across Plex, Jellyfin and Trakt
+type: application
+version: 0.1.0
+appVersion: "0.17.0"

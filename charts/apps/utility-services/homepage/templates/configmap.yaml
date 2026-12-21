@@ -134,6 +134,10 @@ data:
               url: http://qui.media-management.svc.cluster.local:7476
               key: "{{ "{{HOMEPAGE_VAR_QUI_KEY}}" }}"
               fields: ["leech", "download", "seed", "upload"]
+        - CrossWatch:
+            icon: /icons/crosswatch.svg
+            href: https://crosswatch.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Plex, Jellyfin and Trakt sync
     - Media:
         - Plex:
             icon: /icons/plex.png

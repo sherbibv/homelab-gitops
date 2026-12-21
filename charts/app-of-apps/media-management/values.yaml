@@ -19,6 +19,10 @@ bazarr:
   enabled: true
   path: charts/apps/media-management/bazarr
 
+crosswatch:
+  enabled: true
+  path: charts/apps/media-management/crosswatch
+
 maintainerr:
   enabled: true
   path: charts/apps/media-management/maintainerr
