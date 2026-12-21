@@ -1,0 +1,32 @@
+namespace: media-management
+image: ghcr.io/cenodude/crosswatch:v0.17.0
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: crosswatch
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8787
+    externalPort: 8787
+    protocol: TCP
+
+env:
+  TZ: Europe/Bucharest
+
+# The entrypoint prepares /config as root, then drops to the appuser (1000:1000).
+securityContext:
+  user: 0
+  group: 0
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/crosswatch
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false

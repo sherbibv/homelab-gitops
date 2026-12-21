@@ -13,7 +13,7 @@ GROUPS_DIR = ROOT / "charts/app-of-apps"
 GROUPS = {
     "media-management": (
         "media-management",
-        ["autobrr", "bazarr", "maintainerr", "pasta", "plex-auto-languages",
+        ["autobrr", "bazarr", "crosswatch", "maintainerr", "pasta", "plex-auto-languages",
          "plextraktsync", "profilarr", "prowlarr", "qbittorrent", "qui", "radarr", "seerr",
          "sonarr", "tautulli", "watchstate", "wizarr"],
     ),

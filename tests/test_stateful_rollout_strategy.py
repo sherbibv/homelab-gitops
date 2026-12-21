@@ -37,6 +37,8 @@ WRITERS = {
         "Torrent client state on a PVC.",
     "charts/apps/media-management/bazarr":
         "SQLite database on the config PVC.",
+    "charts/apps/media-management/crosswatch":
+        "Config and sync state on the config PVC.",
     "charts/apps/media-management/maintainerr":
         "SQLite database on the data PVC.",
     "charts/apps/media-management/plex-auto-languages":
@@ -103,6 +105,7 @@ UPSTREAM_WORKLOADS = {
 # Workloads that cannot run two replicas at once must use Recreate.
 TRANSITIONED = [
     ("media-management", "bazarr"),
+    ("media-management", "crosswatch"),
     ("media-management", "maintainerr"), ("media-management", "plex-auto-languages"),
     ("media-management", "plextraktsync"), ("media-management", "profilarr"),
     ("media-management", "prowlarr"), ("media-management", "qbittorrent"),

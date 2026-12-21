@@ -33,6 +33,7 @@ PILOT = {
     ('media-management/pasta', 'pasta'): {'port': 'http', 'path': '/'},
     ('media-management/qui', 'qui'): {'port': 'http', 'path': '/health'},
     ('media-management/profilarr', 'profilarr'): {'port': 'http', 'path': '/'},
+    ('media-management/crosswatch', 'crosswatch'): {'port': 'http', 'path': '/healthz'},
     # batch 3
     ('media-services/plex', 'plex'): {'port': 'http', 'path': '/identity'},
     ('media-management/autobrr', 'autobrr'): {'port': 'http', 'path': '/'},
