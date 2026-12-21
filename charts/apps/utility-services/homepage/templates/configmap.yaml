@@ -232,7 +232,7 @@ data:
               href: https://proxmox.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
         - pbs-1:
             - icon: /icons/proxmox.png
-              href: https://pbs.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
+              href: https://pbs.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
         - tteck Scripts:
             - icon: /icons/proxmox-light.png
               href: https://community-scripts.github.io/Proxmox
