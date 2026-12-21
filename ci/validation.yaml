@@ -135,3 +135,51 @@ allow_deletions:
     namespace: "utility-services"
     name: netbootxyz
     reason: netbootxyz retired.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: ""
+    kind: ConfigMap
+    namespace: "media-management"
+    name: agregarr
+    reason: agregarr retired; rendered config retired with the chart.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: agregarr-config-pv
+    reason: agregarr retired; hostPath data under /srv/appdata/media-management/agregarr retained.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: agregarr-config-pvc
+    reason: agregarr retired; hostPath data retained.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: ""
+    kind: Service
+    namespace: "media-management"
+    name: agregarr
+    reason: agregarr retired.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: "apps"
+    kind: Deployment
+    namespace: "media-management"
+    name: agregarr
+    reason: agregarr retired.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: agregarr
+    reason: agregarr retired; Application removed from media-management app-of-apps.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: "networking.alm.homelab"
+    kind: CertificateRequest
+    namespace: "media-management"
+    name: agregarr-certificaterequest
+    reason: agregarr retired.
+  - baseline_commit: "442c895233430e757462dd3505ef40182aba923d"
+    group: "networking.alm.homelab"
+    kind: IngressRequest
+    namespace: "media-management"
+    name: agregarr
+    reason: agregarr retired.

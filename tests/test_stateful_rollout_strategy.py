@@ -33,8 +33,6 @@ WRITERS = {
         "pgAdmin SQLite state on a PVC.",
     "charts/apps/home-automation/frigate":
         "Frigate config and recording database on a PVC plus shared recordings.",
-    "charts/apps/media-management/agregarr":
-        "Config and queue state on a PVC.",
     "charts/apps/media-management/autobrr":
         "Torrent client state on a PVC.",
     "charts/apps/media-management/bazarr":
@@ -104,7 +102,7 @@ UPSTREAM_WORKLOADS = {
 
 # Workloads that cannot run two replicas at once must use Recreate.
 TRANSITIONED = [
-    ("media-management", "agregarr"), ("media-management", "bazarr"),
+    ("media-management", "bazarr"),
     ("media-management", "maintainerr"), ("media-management", "plex-auto-languages"),
     ("media-management", "plextraktsync"), ("media-management", "profilarr"),
     ("media-management", "prowlarr"), ("media-management", "qbittorrent"),
