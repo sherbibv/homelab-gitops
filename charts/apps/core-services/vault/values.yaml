@@ -37,4 +37,4 @@ vault:
 unseal:
   enabled: true
   secretName: vault-unseal-keys
-  image: hashicorp/vault:2.2.2
+  image: hashicorp/vault:2.2.3
