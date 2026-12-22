@@ -183,3 +183,81 @@ allow_deletions:
     namespace: "media-management"
     name: agregarr
     reason: agregarr retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: ConfigMap
+    namespace: "media-management"
+    name: watchstate
+    reason: watchstate retired; rendered config retired with the chart.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: watchstate-config-pv
+    reason: watchstate retired; hostPath data under /srv/appdata/media-management/watchstate retained.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: watchstate-config-pvc
+    reason: watchstate retired; hostPath data retained.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: Service
+    namespace: "media-management"
+    name: watchstate
+    reason: watchstate retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "apps"
+    kind: Deployment
+    namespace: "media-management"
+    name: watchstate
+    reason: watchstate retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: watchstate
+    reason: watchstate retired; Application removed from media-management app-of-apps.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "networking.alm.homelab"
+    kind: CertificateRequest
+    namespace: "media-management"
+    name: watchstate-certificaterequest
+    reason: watchstate retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "networking.alm.homelab"
+    kind: IngressRequest
+    namespace: "media-management"
+    name: watchstate
+    reason: watchstate retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: ConfigMap
+    namespace: "media-management"
+    name: plextraktsync
+    reason: plextraktsync retired; rendered config retired with the chart.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: plextraktsync-config-pv
+    reason: plextraktsync retired; hostPath data under /srv/appdata/media-management/plextraktsync retained.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: plextraktsync-config-pvc
+    reason: plextraktsync retired; hostPath data retained.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "apps"
+    kind: Deployment
+    namespace: "media-management"
+    name: plextraktsync
+    reason: plextraktsync retired.
+  - baseline_commit: "dce0e56e302e7242a165be406d80a1a979b7e37a"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: plextraktsync
+    reason: plextraktsync retired; Application removed from media-management app-of-apps.

@@ -35,10 +35,6 @@ plex-auto-languages:
   enabled: true
   path: charts/apps/media-management/plex-auto-languages
 
-plextraktsync:
-  enabled: true
-  path: charts/apps/media-management/plextraktsync
-
 profilarr:
   enabled: true
   path: charts/apps/media-management/profilarr
@@ -66,10 +62,6 @@ sonarr:
 tautulli:
   enabled: true
   path: charts/apps/media-management/tautulli
-
-watchstate:
-  enabled: true
-  path: charts/apps/media-management/watchstate
 
 wizarr:
   enabled: true

@@ -28,7 +28,6 @@ PILOT = {
     ('media-management/sonarr', 'sonarr'): {'port': 'http', 'path': '/ping'},
     ('media-management/bazarr', 'bazarr'): {'port': 'http', 'path': '/'},
     ('media-management/wizarr', 'wizarr'): {'port': 'http', 'path': '/health'},
-    ('media-management/watchstate', 'watchstate'): {'port': 'http', 'path': '/'},
     ('media-management/tautulli', 'tautulli'): {'port': 'http', 'path': '/'},
     ('media-management/pasta', 'pasta'): {'port': 'http', 'path': '/'},
     ('media-management/qui', 'qui'): {'port': 'http', 'path': '/health'},

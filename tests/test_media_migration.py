@@ -14,8 +14,8 @@ GROUPS = {
     "media-management": (
         "media-management",
         ["autobrr", "bazarr", "crosswatch", "maintainerr", "pasta", "plex-auto-languages",
-         "plextraktsync", "profilarr", "prowlarr", "qbittorrent", "qui", "radarr", "seerr",
-         "sonarr", "tautulli", "watchstate", "wizarr"],
+         "profilarr", "prowlarr", "qbittorrent", "qui", "radarr", "seerr",
+         "sonarr", "tautulli", "wizarr"],
     ),
     "media-services": ("media-services", ["jellyfin", "music-assistant", "plex"]),
     "home-automation": ("home-automation", ["frigate"]),

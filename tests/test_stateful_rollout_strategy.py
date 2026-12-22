@@ -43,8 +43,6 @@ WRITERS = {
         "SQLite database on the data PVC.",
     "charts/apps/media-management/plex-auto-languages":
         "Config state on a PVC.",
-    "charts/apps/media-management/plextraktsync":
-        "Sync state and cache on a PVC.",
     "charts/apps/media-management/profilarr":
         "Config and database on a PVC.",
     "charts/apps/media-management/prowlarr":
@@ -60,8 +58,6 @@ WRITERS = {
     "charts/apps/media-management/sonarr":
         "SQLite database on the config PVC.",
     "charts/apps/media-management/tautulli":
-        "SQLite database on the config PVC.",
-    "charts/apps/media-management/watchstate":
         "SQLite database on the config PVC.",
     "charts/apps/media-management/wizarr":
         "SQLite database on the data PVC.",
@@ -107,11 +103,11 @@ TRANSITIONED = [
     ("media-management", "bazarr"),
     ("media-management", "crosswatch"),
     ("media-management", "maintainerr"), ("media-management", "plex-auto-languages"),
-    ("media-management", "plextraktsync"), ("media-management", "profilarr"),
+    ("media-management", "profilarr"),
     ("media-management", "prowlarr"), ("media-management", "qbittorrent"),
     ("media-management", "qui"), ("media-management", "radarr"),
     ("media-management", "seerr"), ("media-management", "sonarr"),
-    ("media-management", "tautulli"), ("media-management", "watchstate"),
+    ("media-management", "tautulli"),
     ("media-management", "wizarr"), ("utility-services", "homepage"),
     ("utility-services", "scrutiny"),
 ]
