@@ -16,4 +16,3 @@ service:
 
 env:
   TZ: Europe/Bucharest
-  WATCHSTATE_UID: 1000
