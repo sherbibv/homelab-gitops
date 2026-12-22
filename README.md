@@ -2,6 +2,8 @@
 
 GitOps configuration for a Kubernetes homelab managed with Helm and Argo CD. This is a personal homelab configuration and reference implementation, not a turnkey installer for an arbitrary cluster.
 
+Inspired by [floryn08/homeserver-deployment](https://github.com/floryn08/homeserver-deployment).
+
 ## Repository layout
 
 - `charts/master-app/` registers service groups.
