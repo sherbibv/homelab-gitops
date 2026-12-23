@@ -100,8 +100,8 @@
       ],
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "maxlerebourg/crowdsec-bouncer-traefik-plugin",
-      "fileMatch": [
-        "^charts/apps/core-services/traefik/values\\.yaml$"
+      "managerFilePatterns": [
+        "/^charts/apps/core-services/traefik/values\\.yaml$/"
       ]
     },
     {
@@ -111,8 +111,8 @@
         "image:\\s+(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^\\s\"']+)"
       ],
       "datasourceTemplate": "docker",
-      "fileMatch": [
-        "^charts/apps/[^/]+/[^/]+/values\\.yaml$"
+      "managerFilePatterns": [
+        "/^charts/apps/[^/]+/[^/]+/values\\.yaml$/"
       ]
     },
     {
@@ -122,8 +122,8 @@
         "image:\\s*\\n\\s*repository:\\s*(?<depName>[^\\s]+)\\s*\\n\\s*tag:\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
       ],
       "datasourceTemplate": "docker",
-      "fileMatch": [
-        "^charts/apps/[^/]+/[^/]+/values\\.yaml$"
+      "managerFilePatterns": [
+        "/^charts/apps/[^/]+/[^/]+/values\\.yaml$/"
       ]
     }
   ],
