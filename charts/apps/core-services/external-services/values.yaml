@@ -5,7 +5,7 @@ issuerName: letsencrypt-cloudflare
 endpoints:
   vaultPath: core-services/external-targets
   secretName: external-endpoint-addresses
-  image: alpine/k8s:1.37.4
+  image: alpine/k8s:1.38.0
   intervalSeconds: 30
 
 # Backends outside the cluster. `names` lists the forms a target answers on:
