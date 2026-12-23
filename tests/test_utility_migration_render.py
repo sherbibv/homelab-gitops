@@ -69,7 +69,11 @@ class UtilityMigrationTests(unittest.TestCase):
         items = docs(render(APPS / 'hermes-chromium', {'enabled': True}))
         deploy = resource(items, 'Deployment', 'hermes-chromium')
         c = deploy['spec']['template']['spec']['containers'][0]
-        self.assertEqual(c['image'], 'jlesage/chromium:v26.12.1')
+        # Derive the expected image from the chart values so a dependency bump
+        # does not require editing this test.
+        declared = yaml.safe_load((APPS / 'hermes-chromium' / 'values.yaml').read_text())['image']
+        expected_image = declared if isinstance(declared, str) else f"{declared['repository']}:{declared['tag']}"
+        self.assertEqual(c['image'], expected_image)
         self.assertEqual(c['envFrom'][0]['secretRef']['name'], 'hermes-chromium-vault')
         self.assertEqual({p['containerPort'] for p in c['ports']}, {5800, 9222})
         self.assertEqual(deploy['spec']['template']['spec']['volumes'][0]['persistentVolumeClaim']['claimName'], 'hermes-chromium-config')
