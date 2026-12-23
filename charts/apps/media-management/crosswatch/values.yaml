@@ -1,5 +1,5 @@
 namespace: media-management
-image: ghcr.io/cenodude/crosswatch:0.17.0
+image: ghcr.io/cenodude/crosswatch:0.17.1
 
 ingress:
   domainKey: homeDomain
