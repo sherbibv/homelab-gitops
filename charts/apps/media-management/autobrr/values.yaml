@@ -1,5 +1,5 @@
 namespace: media-management
-image: ghcr.io/autobrr/autobrr:v1.93.0
+image: ghcr.io/autobrr/autobrr:v1.94.0
 # envSecret holds secrets; defaultEnv and env hold plain configuration.
 envSecret: ""
 
