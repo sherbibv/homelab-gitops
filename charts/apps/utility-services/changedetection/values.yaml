@@ -1,6 +1,6 @@
 image:
   repository: linuxserver/changedetection.io
-  tag: 0.71.3
+  tag: 0.71.5
 ingress:
   domainKey: homeDomain
   vaultPath: kv/data/domains
