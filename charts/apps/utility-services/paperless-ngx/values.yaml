@@ -6,7 +6,7 @@ ingress:
   tlsSecretName: paperless-ngx-tls
 components:
   paperless-ngx:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     envSecret: paperless-ngx-vault
     secretEnv:
       PAPERLESS_DBPASS:

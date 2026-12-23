@@ -1,5 +1,5 @@
 namespace: utility-services
-image: jlesage/chromium:v26.12.1
+image: jlesage/chromium:v26.12.2
 envSecret: hermes-chromium-vault
 ingress:
   domainKey: homeDomain
