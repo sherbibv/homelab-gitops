@@ -1,6 +1,6 @@
 image:
   repository: jgraph/drawio
-  tag: 33.0.8
+  tag: 33.0.9
 ingress:
   domainKey: homeDomain
   vaultPath: kv/data/domains
