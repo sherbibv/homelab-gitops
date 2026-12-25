@@ -1,5 +1,5 @@
 namespace: media-management
-image: linuxserver/radarr:7.0.3
+image: linuxserver/radarr:7.1.2
 
 ingress:
   domainKey: homeDomain

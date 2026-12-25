@@ -1,5 +1,5 @@
 namespace: media-management
-image: linuxserver/qbittorrent:5.3.1
+image: linuxserver/qbittorrent:5.3.2
 
 ingress:
   domainKey: homeDomain
