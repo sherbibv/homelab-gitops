@@ -82,8 +82,23 @@ class NetworkMigrationTests(unittest.TestCase):
         server = next(x for x in items if (x['kind'], x['metadata']['name']) == ('Deployment', 'authentik-server'))
         env = {e['name']: e for e in server['spec']['template']['spec']['containers'][0]['env']}
         for key in ('AUTHENTIK_EMAIL__HOST', 'AUTHENTIK_EMAIL__PORT', 'AUTHENTIK_EMAIL__USE_TLS',
-                    'AUTHENTIK_EMAIL__USERNAME', 'AUTHENTIK_EMAIL__FROM', 'AUTHENTIK_EMAIL__PASSWORD'):
+                    'AUTHENTIK_EMAIL__USERNAME', 'AUTHENTIK_EMAIL__FROM'):
             self.assertEqual(env[key]['valueFrom']['secretKeyRef'], {'name': 'authentik-vault', 'key': key})
+        # Secrets are loaded from mounted files (authentik supports file:// values).
+        self.assertEqual(env['AUTHENTIK_EMAIL__PASSWORD']['value'],
+                         'file:///run/secrets/authentik/AUTHENTIK_EMAIL__PASSWORD')
+        self.assertEqual(env['AUTHENTIK_SECRET_KEY']['value'],
+                         'file:///run/secrets/authentik/AUTHENTIK_SECRET_KEY')
+        self.assertEqual(env['AUTHENTIK_POSTGRESQL__PASSWORD']['value'],
+                         'file:///run/secrets/authentik-postgresql/POSTGRES_PASSWORD')
+        for key in ('AUTHENTIK_EMAIL__PASSWORD', 'AUTHENTIK_SECRET_KEY'):
+            self.assertNotIn('valueFrom', env[key])
+        server_mounts = {m['name']: m['mountPath'] for m in server['spec']['template']['spec']['containers'][0]['volumeMounts']}
+        self.assertEqual(server_mounts['authentik-secrets'], '/run/secrets/authentik')
+        self.assertEqual(server_mounts['authentik-postgresql-secrets'], '/run/secrets/authentik-postgresql')
+        pg_env = {e['name']: e for e in pg['spec']['template']['spec']['containers'][0]['env']}
+        self.assertEqual(pg_env['POSTGRES_PASSWORD_FILE']['value'],
+                         '/run/secrets/authentik-postgresql/POSTGRES_PASSWORD')
 
     def test_crowdsec_matches_live(self):
         # The chart wraps the upstream CrowdSec chart; the agent and LAPI are its

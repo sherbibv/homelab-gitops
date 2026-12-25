@@ -44,12 +44,17 @@ class ExistingAppParityTest(unittest.TestCase):
         app = env("speedtest-tracker")
         for name, value in {"DB_CONNECTION": "mysql", "DB_HOST": "mariadb-speedtest-tracker", "DB_PORT": "3306", "DB_DATABASE": "speedtest_tracker", "APP_TIMEZONE": "Europe/Bucharest", "DISPLAY_TIMEZONE": "Europe/Bucharest", "SPEEDTEST_SCHEDULE": "0 * * * *"}.items():
             self.assertEqual(app[name]["value"], value)
-        for name in ("DB_USERNAME", "DB_PASSWORD", "APP_KEY"):
-            self.assertIn("secretKeyRef", app[name]["valueFrom"])
+        self.assertIn("secretKeyRef", app["DB_USERNAME"]["valueFrom"])
+        # linuxserver images load FILE__<VAR> from a mounted secret file.
+        self.assertEqual(app["FILE__DB_PASSWORD"]["value"], "/run/secrets/speedtest-tracker/database-password")
+        self.assertEqual(app["FILE__APP_KEY"]["value"], "/run/secrets/speedtest-tracker/app-key")
+        self.assertNotIn("DB_PASSWORD", app)
+        self.assertNotIn("APP_KEY", app)
         db = env("mariadb-speedtest-tracker")
         self.assertEqual(db["MARIADB_DATABASE"]["value"], "speedtest_tracker")
-        for name in ("MARIADB_USER", "MARIADB_PASSWORD"):
-            self.assertIn("secretKeyRef", db[name]["valueFrom"])
+        self.assertIn("secretKeyRef", db["MARIADB_USER"]["valueFrom"])
+        self.assertEqual(db["MARIADB_PASSWORD_FILE"]["value"], "/run/secrets/mariadb/database-password")
+        self.assertNotIn("MARIADB_PASSWORD", db)
 
     def test_running_images_and_data_mounts(self):
         for chart, name, image, mount in CASES:

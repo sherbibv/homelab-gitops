@@ -32,11 +32,8 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.database.secretName }}
                   key: {{ .Values.database.usernameKey }}
-            - name: MARIADB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: {{ .Values.database.passwordKey }}
+            - name: MARIADB_PASSWORD_FILE
+              value: /run/secrets/mariadb/database-password
             - name: MARIADB_RANDOM_ROOT_PASSWORD
               value: "true"
             - name: MARIADB_MYSQL_LOCALHOST_USER
@@ -63,7 +60,16 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
+            - name: secrets
+              mountPath: /run/secrets/mariadb
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: speedtest-tracker-database-pvc
+        - name: secrets
+          secret:
+            secretName: {{ .Values.database.secretName }}
+            items:
+              - key: {{ .Values.database.passwordKey }}
+                path: database-password

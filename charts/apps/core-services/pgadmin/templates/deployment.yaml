@@ -25,11 +25,8 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.secret.name }}
                   key: {{ .Values.secret.emailKey }}
-            - name: PGADMIN_DEFAULT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secret.name }}
-                  key: {{ .Values.secret.passwordKey }}
+            - name: PGADMIN_DEFAULT_PASSWORD_FILE
+              value: /run/secrets/pgadmin/PGADMIN_DEFAULT_PASSWORD
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
@@ -57,7 +54,16 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/pgadmin
+            - name: secrets
+              mountPath: /run/secrets/pgadmin
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: pgadmin-config-pvc
+        - name: secrets
+          secret:
+            secretName: {{ .Values.secret.name }}
+            items:
+              - key: {{ .Values.secret.passwordKey }}
+                path: PGADMIN_DEFAULT_PASSWORD

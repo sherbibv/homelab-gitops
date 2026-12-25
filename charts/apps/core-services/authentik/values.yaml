@@ -22,10 +22,7 @@ authentik:
   global:
     env:
       - name: AUTHENTIK_SECRET_KEY
-        valueFrom:
-          secretKeyRef:
-            name: authentik-vault
-            key: AUTHENTIK_SECRET_KEY
+        value: "file:///run/secrets/authentik/AUTHENTIK_SECRET_KEY"
       - name: AUTHENTIK_POSTGRESQL__HOST
         value: authentik-postgresql.core-services.svc
       - name: AUTHENTIK_POSTGRESQL__PORT
@@ -38,10 +35,7 @@ authentik:
             name: authentik-postgresql-vault
             key: POSTGRES_USER
       - name: AUTHENTIK_POSTGRESQL__PASSWORD
-        valueFrom:
-          secretKeyRef:
-            name: authentik-postgresql-vault
-            key: POSTGRES_PASSWORD
+        value: "file:///run/secrets/authentik-postgresql/POSTGRES_PASSWORD"
       # Google SMTP relay for password recovery; values live in Vault.
       - name: AUTHENTIK_EMAIL__HOST
         valueFrom:
@@ -69,10 +63,7 @@ authentik:
             name: authentik-vault
             key: AUTHENTIK_EMAIL__FROM
       - name: AUTHENTIK_EMAIL__PASSWORD
-        valueFrom:
-          secretKeyRef:
-            name: authentik-vault
-            key: AUTHENTIK_EMAIL__PASSWORD
+        value: "file:///run/secrets/authentik/AUTHENTIK_EMAIL__PASSWORD"
   server:
     deploymentStrategy:
       type: Recreate
@@ -80,9 +71,29 @@ authentik:
       - name: media
         persistentVolumeClaim:
           claimName: authentik-media
+      - name: authentik-secrets
+        secret:
+          secretName: authentik-vault
+          items:
+            - key: AUTHENTIK_SECRET_KEY
+              path: AUTHENTIK_SECRET_KEY
+            - key: AUTHENTIK_EMAIL__PASSWORD
+              path: AUTHENTIK_EMAIL__PASSWORD
+      - name: authentik-postgresql-secrets
+        secret:
+          secretName: authentik-postgresql-vault
+          items:
+            - key: POSTGRES_PASSWORD
+              path: POSTGRES_PASSWORD
     volumeMounts:
       - name: media
         mountPath: /media
+      - name: authentik-secrets
+        mountPath: /run/secrets/authentik
+        readOnly: true
+      - name: authentik-postgresql-secrets
+        mountPath: /run/secrets/authentik-postgresql
+        readOnly: true
   worker:
     deploymentStrategy:
       type: Recreate
@@ -90,9 +101,29 @@ authentik:
       - name: media
         persistentVolumeClaim:
           claimName: authentik-media
+      - name: authentik-secrets
+        secret:
+          secretName: authentik-vault
+          items:
+            - key: AUTHENTIK_SECRET_KEY
+              path: AUTHENTIK_SECRET_KEY
+            - key: AUTHENTIK_EMAIL__PASSWORD
+              path: AUTHENTIK_EMAIL__PASSWORD
+      - name: authentik-postgresql-secrets
+        secret:
+          secretName: authentik-postgresql-vault
+          items:
+            - key: POSTGRES_PASSWORD
+              path: POSTGRES_PASSWORD
     volumeMounts:
       - name: media
         mountPath: /media
+      - name: authentik-secrets
+        mountPath: /run/secrets/authentik
+        readOnly: true
+      - name: authentik-postgresql-secrets
+        mountPath: /run/secrets/authentik-postgresql
+        readOnly: true
   postgresql:
     enabled: false
   redis:

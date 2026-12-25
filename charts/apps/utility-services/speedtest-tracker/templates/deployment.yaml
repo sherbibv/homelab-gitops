@@ -42,16 +42,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.database.secretName }}
                   key: {{ .Values.database.usernameKey }}
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: {{ .Values.database.passwordKey }}
-            - name: APP_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: {{ .Values.database.appKey }}
+            # linuxserver images read FILE__<VAR> from a mounted secret file.
+            - name: FILE__DB_PASSWORD
+              value: /run/secrets/speedtest-tracker/database-password
+            - name: FILE__APP_KEY
+              value: /run/secrets/speedtest-tracker/app-key
             - name: APP_URL
               # app-url comes from Vault; no domain in git
               valueFrom:
@@ -86,7 +81,18 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: secrets
+              mountPath: /run/secrets/speedtest-tracker
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
             claimName: speedtest-tracker-config-pvc
+        - name: secrets
+          secret:
+            secretName: {{ .Values.database.secretName }}
+            items:
+              - key: {{ .Values.database.passwordKey }}
+                path: database-password
+              - key: {{ .Values.database.appKey }}
+                path: app-key

@@ -54,8 +54,18 @@ class UtilityMigrationTests(unittest.TestCase):
                 # Components whose environment is plain configuration render it
                 # inline instead of reading a Secret.
                 self.assertNotIn('envFrom', container)
-                self.assertEqual({e['name']: e['value'] for e in container['env']},
+                self.assertEqual({e['name']: e['value'] for e in container['env'] if 'value' in e},
                                  {k: str(v) for k, v in (spec.get('env') or {}).items()})
+            for key, ref in (spec.get('secretEnv') or {}).items():
+                item = next(e for e in container['env'] if e['name'] == key)
+                self.assertEqual(item['valueFrom']['secretKeyRef'],
+                                 {'name': ref['secretName'], 'key': ref['key']})
+            mounts = {m['name']: m for m in container.get('volumeMounts', [])}
+            pod_volumes = {v['name']: v for v in deploy['spec']['template']['spec']['volumes']}
+            for sm in spec.get('secretMounts') or []:
+                self.assertTrue(mounts[sm['name']]['readOnly'])
+                self.assertEqual(mounts[sm['name']]['mountPath'], sm['mountPath'])
+                self.assertEqual(pod_volumes[sm['name']]['secret']['secretName'], sm['secretName'])
             self.assertEqual(resource(items, 'Service', name)['spec']['type'], 'ClusterIP')
         self.assertNotEqual(render(APPS / 'paperless-ngx', {'enabled': True, 'claims': {'data': ''}}, check=False).returncode, 0)
 

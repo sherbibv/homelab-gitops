@@ -59,18 +59,40 @@ class VaultSecretImprovementsTest(unittest.TestCase):
     def test_authentik_uses_postgres_secret_for_db_credentials(self):
         docs = render("core-services/authentik")
         server = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "authentik-server")
-        env = {e["name"]: e for e in server["spec"]["template"]["spec"]["containers"][0]["env"]}
-        for name, key in (("AUTHENTIK_POSTGRESQL__USER", "POSTGRES_USER"),
-                          ("AUTHENTIK_POSTGRESQL__PASSWORD", "POSTGRES_PASSWORD")):
-            ref = env[name]["valueFrom"]["secretKeyRef"]
-            self.assertEqual(ref, {"key": key, "name": "authentik-postgresql-vault"})
+        container = server["spec"]["template"]["spec"]["containers"][0]
+        env = {e["name"]: e for e in container["env"]}
+        self.assertEqual(env["AUTHENTIK_POSTGRESQL__USER"]["valueFrom"]["secretKeyRef"],
+                         {"key": "POSTGRES_USER", "name": "authentik-postgresql-vault"})
+        # The password is read from a mounted file rather than exposed in the environment.
+        self.assertEqual(env["AUTHENTIK_POSTGRESQL__PASSWORD"]["value"],
+                         "file:///run/secrets/authentik-postgresql/POSTGRES_PASSWORD")
+        self.assertNotIn("valueFrom", env["AUTHENTIK_POSTGRESQL__PASSWORD"])
+        mounts = {m["name"]: m["mountPath"] for m in container["volumeMounts"]}
+        self.assertEqual(mounts["authentik-postgresql-secrets"], "/run/secrets/authentik-postgresql")
 
     def test_paperless_uses_postgres_secret_for_db_password(self):
         docs = render("utility-services/paperless-ngx")
         app = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "paperless-ngx")
-        env = {e["name"]: e for e in app["spec"]["template"]["spec"]["containers"][0]["env"]}
-        self.assertEqual(env["PAPERLESS_DBPASS"]["valueFrom"]["secretKeyRef"],
-                         {"key": "POSTGRES_PASSWORD", "name": "postgres-paperless-ngx-vault"})
+        container = app["spec"]["template"]["spec"]["containers"][0]
+        env = {e["name"]: e for e in container["env"]}
+        self.assertEqual(env["PAPERLESS_DBPASS_FILE"]["value"],
+                         "/run/secrets/postgres-paperless-ngx/POSTGRES_PASSWORD")
+        self.assertNotIn("PAPERLESS_DBPASS", env)
+        volumes = {v["name"]: v for v in app["spec"]["template"]["spec"]["volumes"]}
+        self.assertEqual(volumes["paperless-postgres-secrets"]["secret"]["secretName"],
+                         "postgres-paperless-ngx-vault")
+
+
+    def test_pgadmin_reads_password_from_file(self):
+        docs = render("core-services/pgadmin")
+        app = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "pgadmin")
+        container = app["spec"]["template"]["spec"]["containers"][0]
+        env = {e["name"]: e for e in container["env"]}
+        self.assertEqual(env["PGADMIN_DEFAULT_PASSWORD_FILE"]["value"],
+                         "/run/secrets/pgadmin/PGADMIN_DEFAULT_PASSWORD")
+        self.assertNotIn("PGADMIN_DEFAULT_PASSWORD", env)
+        mounts = {m["name"]: m["mountPath"] for m in container["volumeMounts"]}
+        self.assertEqual(mounts["secrets"], "/run/secrets/pgadmin")
 
 
 if __name__ == "__main__":

@@ -7,16 +7,41 @@ ingress:
 components:
   paperless-ngx:
     image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
-    envSecret: paperless-ngx-vault
     secretEnv:
-      PAPERLESS_DBPASS:
-        secretName: postgres-paperless-ngx-vault
-        key: POSTGRES_PASSWORD
+      PAPERLESS_ALLOWED_HOSTS:
+        secretName: paperless-ngx-vault
+        key: PAPERLESS_ALLOWED_HOSTS
+      PAPERLESS_CSRF_TRUSTED_ORIGINS:
+        secretName: paperless-ngx-vault
+        key: PAPERLESS_CSRF_TRUSTED_ORIGINS
+      PAPERLESS_DBHOST:
+        secretName: paperless-ngx-vault
+        key: PAPERLESS_DBHOST
+      PAPERLESS_REDIS:
+        secretName: paperless-ngx-vault
+        key: PAPERLESS_REDIS
+      PAPERLESS_URL:
+        secretName: paperless-ngx-vault
+        key: PAPERLESS_URL
     env:
       COMPOSE_PROJECT_NAME: paperless
       PAPERLESS_OCR_LANGUAGE: ron
       PAPERLESS_OCR_LANGUAGES: ron
       PAPERLESS_TIME_ZONE: Europe/Bucharest
+      # Secrets are mounted as files; paperless reads *_FILE settings.
+      PAPERLESS_SECRET_KEY_FILE: /run/secrets/paperless-ngx/PAPERLESS_SECRET_KEY
+      PAPERLESS_DBPASS_FILE: /run/secrets/postgres-paperless-ngx/POSTGRES_PASSWORD
+    secretMounts:
+      - name: paperless-secrets
+        mountPath: /run/secrets/paperless-ngx
+        secretName: paperless-ngx-vault
+        items:
+          - {key: PAPERLESS_SECRET_KEY, path: PAPERLESS_SECRET_KEY}
+      - name: paperless-postgres-secrets
+        mountPath: /run/secrets/postgres-paperless-ngx
+        secretName: postgres-paperless-ngx-vault
+        items:
+          - {key: POSTGRES_PASSWORD, path: POSTGRES_PASSWORD}
     ports:
       - {name: http, port: 8000, protocol: TCP}
     mounts:
@@ -47,9 +72,22 @@ components:
         timeoutSeconds: 5
   postgres-paperless-ngx:
     image: postgres:19-alpine
-    envSecret: postgres-paperless-ngx-vault
     env:
       TZ: Europe/Bucharest
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-paperless-ngx/POSTGRES_PASSWORD
+    secretEnv:
+      POSTGRES_DB:
+        secretName: postgres-paperless-ngx-vault
+        key: POSTGRES_DB
+      POSTGRES_USER:
+        secretName: postgres-paperless-ngx-vault
+        key: POSTGRES_USER
+    secretMounts:
+      - name: postgres-secrets
+        mountPath: /run/secrets/postgres-paperless-ngx
+        secretName: postgres-paperless-ngx-vault
+        items:
+          - {key: POSTGRES_PASSWORD, path: POSTGRES_PASSWORD}
     ports:
       - {name: pg, port: 5432, protocol: TCP}
     mounts:
