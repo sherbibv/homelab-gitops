@@ -5,3 +5,4 @@ metadata:
 data:
   TZ: {{ .Values.application.timeZone | quote }}
   SCRUTINY_WEB_INFLUXDB_HOST: influxdb-scrutiny
+  SCRUTINY_WEB_LISTEN_TRUSTED_PROXIES: {{ .Values.application.trustedProxies | quote }}
