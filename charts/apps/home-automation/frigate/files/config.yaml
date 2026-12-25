@@ -48,7 +48,7 @@ cameras:
     record:
       enabled: true
       continuous:
-        days: 3
+        days: 14
     snapshots:
       enabled: true
       bounding_box: true
@@ -83,7 +83,7 @@ cameras:
     record:
       enabled: true
       continuous:
-        days: 3
+        days: 14
     snapshots:
       enabled: true
       bounding_box: true
