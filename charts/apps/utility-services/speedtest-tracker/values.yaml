@@ -1,7 +1,7 @@
 namespace: utility-services
 image:
   repository: linuxserver/speedtest-tracker
-  tag: 1.15.3
+  tag: 1.16.0
 
 ingress:
   domainKey: homeDomain
