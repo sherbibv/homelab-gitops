@@ -7,20 +7,24 @@ go2rtc:
   ffmpeg:
     global: "-vaapi_device /dev/dri/renderD128"
   streams:
-    pinky_c125:
-      - rtsp://{FRIGATE_C125_MAIN_USER}:{FRIGATE_C125_MAIN_PASSWORD}@{FRIGATE_C125_HOST}:554/stream1
-      - ffmpeg:pinky_c125#audio=opus
+    # Raw camera streams for Frigate recording/audio; tapo:// supplies the
+    # two-way audio backchannel.
+    pinky_c125_main:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C125_HOST}:554/stream1
       - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C125_HOST}#backchannel=pcmu
     pinky_c125_sub:
       - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C125_HOST}:554/stream2
     pinky_c260:
       - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C260_HOST}:554/stream1
       - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C260_HOST}
-    # Separate H.264/Opus stream for clients that require H.264
-    pinky_c260_h264:
-      - ffmpeg:pinky_c260#video=h264#audio=opus#hardware=vaapi
     pinky_c260_sub:
       - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C260_HOST}:554/stream2
+    # HomeKit exports: HAP allows only H.264 at 1080p/720p/240p with Opus
+    # mono 16 kHz, so downscale on the GPU. Keys must match go2rtc_homekit.yml.
+    pinky_c125:
+      - ffmpeg:pinky_c125_main#video=h264#width=1920#height=1080#audio=opus/16000#hardware=vaapi
+    pinky_c260_h264:
+      - ffmpeg:pinky_c260#video=h264#width=1920#height=1080#audio=opus/16000#hardware=vaapi
   webrtc:
     candidates:
       - "{FRIGATE_NODE_IP}:8555"
@@ -34,7 +38,7 @@ cameras:
         - path: rtsp://127.0.0.1:8554/pinky_c125_sub
           roles:
             - detect
-        - path: rtsp://127.0.0.1:8554/pinky_c125
+        - path: rtsp://127.0.0.1:8554/pinky_c125_main
           roles:
             - record
             - audio
