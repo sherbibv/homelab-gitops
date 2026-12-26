@@ -41,7 +41,7 @@ cameras:
     notifications:
       enabled: false
     detect:
-      enabled: true
+      enabled: false
       width: 640
       height: 360
       fps: 5
@@ -77,7 +77,7 @@ cameras:
     notifications:
       enabled: false
     detect:
-      enabled: true
+      enabled: false
       width: 640
       height: 360
       fps: 5
