@@ -1,6 +1,6 @@
 homekit:
-  pinky_c210:
-    name: Pinky Camera C210 Frigate
+  pinky_c125:
+    name: Pinky Camera C125 Frigate
     pin: "{FRIGATE_HOMEKIT_PIN}"
     pairings:
       - "{FRIGATE_HOMEKIT_PAIRING}"
