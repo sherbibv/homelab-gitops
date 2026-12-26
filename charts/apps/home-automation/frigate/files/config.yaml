@@ -7,12 +7,12 @@ go2rtc:
   ffmpeg:
     global: "-vaapi_device /dev/dri/renderD128"
   streams:
-    pinky_c210:
-      - rtsp://{FRIGATE_C210_MAIN_USER}:{FRIGATE_C210_MAIN_PASSWORD}@{FRIGATE_C210_HOST}:554/stream1
-      - ffmpeg:pinky_c210#audio=opus
-      - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C210_HOST}#backchannel=pcmu
-    pinky_c210_sub:
-      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C210_HOST}:554/stream2
+    pinky_c125:
+      - rtsp://{FRIGATE_C125_MAIN_USER}:{FRIGATE_C125_MAIN_PASSWORD}@{FRIGATE_C125_HOST}:554/stream1
+      - ffmpeg:pinky_c125#audio=opus
+      - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C125_HOST}#backchannel=pcmu
+    pinky_c125_sub:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C125_HOST}:554/stream2
     pinky_c260:
       - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@{FRIGATE_C260_HOST}:554/stream1
       - tapo://{FRIGATE_TAPO_PASSWORD}@{FRIGATE_C260_HOST}
@@ -26,15 +26,15 @@ go2rtc:
       - "{FRIGATE_NODE_IP}:8555"
       - stun:8555
 cameras:
-  pinky_c210:
+  pinky_c125:
     ffmpeg:
       output_args:
         record: preset-record-generic-audio-aac
       inputs:
-        - path: rtsp://127.0.0.1:8554/pinky_c210_sub
+        - path: rtsp://127.0.0.1:8554/pinky_c125_sub
           roles:
             - detect
-        - path: rtsp://127.0.0.1:8554/pinky_c210
+        - path: rtsp://127.0.0.1:8554/pinky_c125
           roles:
             - record
             - audio
@@ -53,7 +53,7 @@ cameras:
       enabled: true
       bounding_box: true
     onvif:
-      host: "{FRIGATE_C210_HOST}"
+      host: "{FRIGATE_C125_HOST}"
       port: 2020
       user: "{FRIGATE_CAM_USER}"
       password: "{FRIGATE_CAM_PASSWORD}"
