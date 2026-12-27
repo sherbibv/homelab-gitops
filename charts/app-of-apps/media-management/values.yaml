@@ -15,6 +15,10 @@ syncPolicy:
   automated:
     prune: true
 
+agregarr:
+  enabled: true
+  path: charts/apps/media-management/agregarr
+
 bazarr:
   enabled: true
   path: charts/apps/media-management/bazarr

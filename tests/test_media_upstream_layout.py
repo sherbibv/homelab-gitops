@@ -11,7 +11,7 @@ HELM = os.environ.get("HELM", "helm")
 CHARTS_ROOT = ROOT / "charts/apps"
 
 # autobrr and seerr still use the local layout (they keep their own application auth)
-CONVERTED = ["bazarr", "frigate", "jellyfin", "maintainerr", "pasta",
+CONVERTED = ["agregarr", "bazarr", "frigate", "jellyfin", "maintainerr", "pasta",
              "plex-auto-languages", "plex", "profilarr", "prowlarr",
              "qbittorrent", "qui", "radarr", "sonarr", "tautulli", "wizarr"]
 
