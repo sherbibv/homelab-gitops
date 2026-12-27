@@ -261,3 +261,87 @@ allow_deletions:
     namespace: "core-services"
     name: plextraktsync
     reason: plextraktsync retired; Application removed from media-management app-of-apps.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: ConfigMap
+    namespace: "media-management"
+    name: posterizarr
+    reason: posterizarr removed; chart retired.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: posterizarr-assets-pv
+    reason: posterizarr removed; hostPath data under /srv/appdata/media-management/posterizarr retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: posterizarr-assetsbackup-pv
+    reason: posterizarr removed; hostPath data under /srv/appdata/media-management/posterizarr retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: posterizarr-config-pv
+    reason: posterizarr removed; hostPath data under /srv/appdata/media-management/posterizarr retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolume
+    namespace: ""
+    name: posterizarr-manualassets-pv
+    reason: posterizarr removed; hostPath data under /srv/appdata/media-management/posterizarr retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: posterizarr-assets-pvc
+    reason: posterizarr removed; hostPath data retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: posterizarr-assetsbackup-pvc
+    reason: posterizarr removed; hostPath data retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: posterizarr-config-pvc
+    reason: posterizarr removed; hostPath data retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: PersistentVolumeClaim
+    namespace: "media-management"
+    name: posterizarr-manualassets-pvc
+    reason: posterizarr removed; hostPath data retained.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: ""
+    kind: Service
+    namespace: "media-management"
+    name: posterizarr
+    reason: posterizarr removed.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: "apps"
+    kind: Deployment
+    namespace: "media-management"
+    name: posterizarr
+    reason: posterizarr removed.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: "argoproj.io"
+    kind: Application
+    namespace: "core-services"
+    name: posterizarr
+    reason: posterizarr removed from media-management app-of-apps.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: "networking.alm.homelab"
+    kind: CertificateRequest
+    namespace: "media-management"
+    name: posterizarr-certificaterequest
+    reason: posterizarr removed.
+  - baseline_commit: "8fbc200bdcd917cee184da826ec97cb7672890e1"
+    group: "networking.alm.homelab"
+    kind: IngressRequest
+    namespace: "media-management"
+    name: posterizarr
+    reason: posterizarr removed.

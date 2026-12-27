@@ -35,10 +35,6 @@ plex-auto-languages:
   enabled: true
   path: charts/apps/media-management/plex-auto-languages
 
-posterizarr:
-  enabled: true
-  path: charts/apps/media-management/posterizarr
-
 profilarr:
   enabled: true
   path: charts/apps/media-management/profilarr

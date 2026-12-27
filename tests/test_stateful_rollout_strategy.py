@@ -43,8 +43,6 @@ WRITERS = {
         "SQLite database on the data PVC.",
     "charts/apps/media-management/plex-auto-languages":
         "Config state on a PVC.",
-    "charts/apps/media-management/posterizarr":
-        "Config and generated artwork state on the config/assets PVCs.",
     "charts/apps/media-management/profilarr":
         "Config and database on a PVC.",
     "charts/apps/media-management/prowlarr":
@@ -105,7 +103,6 @@ TRANSITIONED = [
     ("media-management", "bazarr"),
     ("media-management", "crosswatch"),
     ("media-management", "maintainerr"), ("media-management", "plex-auto-languages"),
-    ("media-management", "posterizarr"),
     ("media-management", "profilarr"),
     ("media-management", "prowlarr"), ("media-management", "qbittorrent"),
     ("media-management", "qui"), ("media-management", "radarr"),

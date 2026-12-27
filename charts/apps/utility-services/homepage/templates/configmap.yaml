@@ -138,10 +138,6 @@ data:
             icon: /icons/crosswatch.svg
             href: https://crosswatch.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
             description: Plex, Jellyfin and Trakt sync
-        - Posterizarr:
-            icon: /icons/posterizarr.svg
-            href: https://posterizarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Plex and Jellyfin artwork overlays
     - Media:
         - Plex:
             icon: /icons/plex.png
