@@ -1,0 +1,16 @@
+{{- range .Values.storage.volumes }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ .name }}-pvc
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  volumeName: {{ $.Release.Name }}-{{ .name }}-pv
+{{- end }}
