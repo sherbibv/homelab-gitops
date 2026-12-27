@@ -14,7 +14,7 @@ GROUPS = {
     "media-management": (
         "media-management",
         ["autobrr", "bazarr", "crosswatch", "maintainerr", "pasta", "plex-auto-languages",
-         "profilarr", "prowlarr", "qbittorrent", "qui", "radarr", "seerr",
+         "posterizarr", "profilarr", "prowlarr", "qbittorrent", "qui", "radarr", "seerr",
          "sonarr", "tautulli", "wizarr"],
     ),
     "media-services": ("media-services", ["jellyfin", "music-assistant", "plex"]),

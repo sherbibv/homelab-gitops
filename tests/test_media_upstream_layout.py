@@ -12,7 +12,7 @@ CHARTS_ROOT = ROOT / "charts/apps"
 
 # autobrr and seerr still use the local layout (they keep their own application auth)
 CONVERTED = ["bazarr", "frigate", "jellyfin", "maintainerr", "pasta",
-             "plex-auto-languages", "plex", "profilarr", "prowlarr",
+             "plex-auto-languages", "plex", "posterizarr", "profilarr", "prowlarr",
              "qbittorrent", "qui", "radarr", "sonarr", "tautulli", "wizarr"]
 
 
