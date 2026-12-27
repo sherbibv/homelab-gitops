@@ -1,6 +1,6 @@
 namespace: core-services
 name: crowdsec-web-ui
-image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.11
+image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.13
 envSecret: crowdsec-web-ui-vault
 ingress:
   domainKey: homeDomain
