@@ -1,0 +1,50 @@
+namespace: media-management
+image: ghcr.io/fscorrupt/posterizarr:4.0.13
+
+ingress:
+  domainKey: homeDomain
+  vaultPath: kv/data/domains
+  subdomain: posterizarr
+
+service:
+  type: ClusterIP
+  ports:
+  - name: http
+    containerPort: 8000
+    externalPort: 8000
+    protocol: TCP
+
+env:
+  TZ: Europe/Bucharest
+  # Schedules run from the Web UI scheduler, not the container timer.
+  RUN_TIME: disabled
+
+# Upstream runs the container as uid/gid 1000; the host data directories are
+# owned by 1000:1000 so the app can write them without extra capabilities.
+securityContext:
+  user: 1000
+  group: 1000
+
+storage:
+  appdataBasePath: /srv/appdata/media-management/posterizarr
+  volumes:
+  - name: config
+    subPath: config
+    podPath: /config
+    type: DirectoryOrCreate
+    readOnly: false
+  - name: assets
+    subPath: assets
+    podPath: /assets
+    type: DirectoryOrCreate
+    readOnly: false
+  - name: assetsbackup
+    subPath: assetsbackup
+    podPath: /assetsbackup
+    type: DirectoryOrCreate
+    readOnly: false
+  - name: manualassets
+    subPath: manualassets
+    podPath: /manualassets
+    type: DirectoryOrCreate
+    readOnly: false
