@@ -29,10 +29,6 @@ vaultConfig:
   enabled: true
   path: charts/apps/core-services/vault-config
 
-vaultSync:
-  enabled: true
-  path: charts/apps/core-services/vault-sync
-
 traefik:
   enabled: true
   path: charts/apps/core-services/traefik
