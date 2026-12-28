@@ -345,29 +345,3 @@ allow_deletions:
     namespace: "media-management"
     name: posterizarr
     reason: posterizarr removed.
-
-  # vault-sync 1Password mirror removed; reverting to Vault-only secret flow.
-  - baseline_commit: "87a9fc7e19461e17c03f69ce55c13c5ef9ebfd6b"
-    group: "argoproj.io"
-    kind: Application
-    namespace: "core-services"
-    name: vault-sync
-    reason: vault-sync chart removed.
-  - baseline_commit: "87a9fc7e19461e17c03f69ce55c13c5ef9ebfd6b"
-    group: ""
-    kind: ConfigMap
-    namespace: "core-services"
-    name: vault-sync-script
-    reason: vault-sync chart removed.
-  - baseline_commit: "87a9fc7e19461e17c03f69ce55c13c5ef9ebfd6b"
-    group: ""
-    kind: ServiceAccount
-    namespace: "core-services"
-    name: vault-sync
-    reason: vault-sync chart removed.
-  - baseline_commit: "87a9fc7e19461e17c03f69ce55c13c5ef9ebfd6b"
-    group: "apps"
-    kind: Deployment
-    namespace: "core-services"
-    name: vault-sync
-    reason: vault-sync chart removed.
