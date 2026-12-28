@@ -1,8 +1,2 @@
 homelab-alm:
   namespace: core-services
-  image: ghcr.io/sherbibv/homelab-alm:1.6.0
-  domainSource: secret
-  domainsSecret:
-    name: homelab-domains
-    namespace: core-services
-    refreshInterval: 10m
