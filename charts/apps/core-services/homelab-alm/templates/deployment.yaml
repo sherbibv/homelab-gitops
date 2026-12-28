@@ -1,3 +1,4 @@
+{{- include "homelab-alm.validateVault" . -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -68,7 +69,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         envFrom:
-        {{- if or .Values.vault.staticSecret.enabled .Values.vault.secretName }}
+        {{- if .Values.vault.secretRef.enabled }}
         - secretRef:
             name: {{ include "homelab-alm.secretName" . }}
         {{- end }}
@@ -79,9 +80,11 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         ports:
+        {{- if .Values.metrics.enabled }}
         - containerPort: {{ .Values.metrics.port }}
           name: metrics
           protocol: TCP
+        {{- end }}
         - containerPort: {{ .Values.probes.port }}
           name: probes
           protocol: TCP

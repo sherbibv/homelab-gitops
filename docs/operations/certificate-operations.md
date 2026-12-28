@@ -32,4 +32,4 @@ If the order shows the false 404 at finalize but the Challenge is valid, **wait 
 cmctl renew <certificate-name> -n <namespace>
 ```
 
-Do not delete the Kubernetes TLS Secret. Avoid deleting a cert-manager `Certificate` managed by `homelab-alm`: ALM owns it through its `CertificateRequest` custom resource and does not automatically recreate a deleted child Certificate until its own CR is reconciled. If that has already happened, trigger an ALM reconcile by changing an annotation on the ALM `CertificateRequest` (or waiting for its next reconciliation), rather than recreating the Certificate by hand.
+Do not delete the Kubernetes TLS Secret. ALM owns the child `Certificate` through its `CertificateRequest` custom resource and watches owned children, so a deleted child `Certificate` is recreated automatically on the next reconcile. Metadata-only annotation changes on the ALM CR do not enqueue a reconcile (the controller watches spec generation changes and owned children); if a manual nudge is ever needed, delete the child `Certificate` (not the TLS Secret) and let ALM recreate it.

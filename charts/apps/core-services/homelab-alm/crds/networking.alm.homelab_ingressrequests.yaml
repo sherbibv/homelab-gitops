@@ -98,8 +98,9 @@ spec:
                     type: string
                 type: object
               vaultPath:
-                default: kv/data/domains
-                description: Vault path to read domain configuration from
+                description: |-
+                  Vault path to read domain configuration from (optional; defaults to the
+                  operator's --default-vault-path, normally kv/data/domains)
                 type: string
             required:
             - domainKey

@@ -3,7 +3,7 @@
 namespace: core-services
 
 # Image configuration
-image: ghcr.io/sherbibv/homelab-alm:pr5354-20261228
+image: ghcr.io/sherbibv/homelab-alm:pr5354-20261228-r2
 imagePullPolicy: IfNotPresent
 imagePullSecrets: []
 
@@ -77,9 +77,16 @@ service:
 vault:
   # Address injected into the VAULT_ADDR ConfigMap.
   addr: "http://vault.core-services.svc:8200"
-  # Optional pre-existing Secret to consume (must contain VAULT_TOKEN).
-  # Defaults to the release name.
+  # Name of the Secret the Deployment consumes for VAULT_TOKEN.
+  # In BYO mode (staticSecret.enabled=false) this must be an existing Secret;
+  # otherwise it defaults to staticSecret.destinationSecretName, then the
+  # release name. Using this with staticSecret.enabled=true is rejected so an
+  # existing Secret is never overwritten by VSO.
   secretName: ""
+  # Set enabled=false only when VAULT_TOKEN is injected another way (e.g.
+  # vault.extraEnv); by default the Secret is mounted via envFrom.
+  secretRef:
+    enabled: true
   # Optional pre-existing ConfigMap for VAULT_ADDR; if set, the chart does not
   # create its own ConfigMap.
   configMapName: ""
@@ -92,7 +99,8 @@ vault:
     type: kv-v2
     # Defaults to <namespace>/<release>.
     path: ""
-    # Defaults to vault.secretName, then the release name.
+    # Destination Secret created by VSO. Defaults to the release name; the
+    # Deployment consumes the same resolved name.
     destinationSecretName: ""
   # Additional environment variables (list of name/value or valueFrom entries).
   extraEnv: []
