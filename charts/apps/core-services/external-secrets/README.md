@@ -6,11 +6,9 @@ External Secrets Operator (chart `external-secrets` 3.0.0 from
 - `ClusterSecretStore/onepassword`: 1Password SDK provider, vault from
   `.Values.onepassword.vault` (`homelab`), authenticating with the
   service-account token Secret `.Values.onepassword.secretName`
-  (namespace `.Values.onepassword.secretNamespace`, key `token`).
-- `ClusterSecretStore/onepassword-write`: same vault/provider, authenticating with
-  the write-enabled service-account token Secret
-  `onepassword-sa-token-write` (used only by PushSecrets; pulls keep the
-  read-only store/token).
+  (namespace `.Values.onepassword.secretNamespace`, key `token`). The token
+  has read+write access so the same store serves ExternalSecret pulls and
+  PushSecret writes.
 - `ExternalSecret/homelab-domains` in `core-services` -> Secret
   `core-services/homelab-domains` with keys `homeDomain` and `publicDomain`,
   read from the 1Password item `homelab-domains`. This is the domain source
@@ -20,7 +18,7 @@ The service-account token Secret is a bootstrap credential created outside
 Git (it cannot come from 1Password itself):
 
 ```bash
-kubectl -n core-services create secret generic onepassword-sa-token \
+kubectl -n core-services create secret generic onepassword-sa-token-write \
   --from-literal=token='ops_...'
 ```
 

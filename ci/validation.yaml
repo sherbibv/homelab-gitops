@@ -357,3 +357,9 @@ allow_deletions:
     namespace: "core-services"
     name: vaultstaticsecret-homelab-alm
     reason: homelab-alm 1.6.0 reads domains from the ESO-synced homelab-domains Secret; Vault wiring for ALM retired.
+  - baseline_commit: "42f61072a168b28578d3a04130ed91c4abf94424"
+    group: "external-secrets.io"
+    kind: ClusterSecretStore
+    namespace: "core-services"
+    name: onepassword-write
+    reason: Single read+write 1Password service account replaces the separate read-only and write stores.
