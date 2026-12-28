@@ -7,6 +7,10 @@ External Secrets Operator (chart `external-secrets` 3.0.0 from
   `.Values.onepassword.vault` (`homelab`), authenticating with the
   service-account token Secret `.Values.onepassword.secretName`
   (namespace `.Values.onepassword.secretNamespace`, key `token`).
+- `ClusterSecretStore/onepassword-write`: same vault/provider, authenticating with
+  the write-enabled service-account token Secret
+  `onepassword-sa-token-write` (used only by PushSecrets; pulls keep the
+  read-only store/token).
 - `ExternalSecret/homelab-domains` in `core-services` -> Secret
   `core-services/homelab-domains` with keys `homeDomain` and `publicDomain`,
   read from the 1Password item `homelab-domains`. This is the domain source
