@@ -1,0 +1,11 @@
+{{- if not .Values.vault.configMapName }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "homelab-alm.configMapName" . }}
+  namespace: {{ include "homelab-alm.namespace" . }}
+  labels:
+    {{- include "homelab-alm.labels" . | nindent 4 }}
+data:
+  VAULT_ADDR: {{ .Values.vault.addr | quote }}
+{{- end }}

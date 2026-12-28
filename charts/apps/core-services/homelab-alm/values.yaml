@@ -1,2 +1,101 @@
-homelab-alm:
-  namespace: core-services
+# Deprecated: resources use .Release.Namespace by default.
+# Set only to pin an explicit namespace (overrides .Release.Namespace).
+namespace: core-services
+
+# Image configuration
+image: ghcr.io/sherbibv/homelab-alm:pr5354-20261228
+imagePullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 1
+revisionHistoryLimit: 1
+
+serviceAccount:
+  create: true
+  # Defaults to the release name.
+  name: ""
+  annotations: {}
+
+rbac:
+  create: true
+
+# Kept for compatibility; Reloader restarts the manager when the Secret changes.
+deploymentAnnotations:
+  reloader.stakater.com/auto: "true"
+podAnnotations: {}
+podLabels: {}
+
+# Hardened defaults (the image also runs as 65532:65532).
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+leaderElection:
+  enabled: false
+
+metrics:
+  enabled: true
+  port: 8080
+  # Keep false for plain in-cluster HTTP metrics. Setting true requires TLS
+  # certificates and authentication/authorization on the metrics endpoint.
+  secure: false
+
+probes:
+  port: 8081
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+vault:
+  # Address injected into the VAULT_ADDR ConfigMap.
+  addr: "http://vault.core-services.svc:8200"
+  # Optional pre-existing Secret to consume (must contain VAULT_TOKEN).
+  # Defaults to the release name.
+  secretName: ""
+  # Optional pre-existing ConfigMap for VAULT_ADDR; if set, the chart does not
+  # create its own ConfigMap.
+  configMapName: ""
+  # Vault Secrets Operator VaultStaticSecret that populates the operator Secret.
+  staticSecret:
+    enabled: true
+    # Defaults to vaultauth-<namespace>.
+    vaultAuthRef: ""
+    mount: kv
+    type: kv-v2
+    # Defaults to <namespace>/<release>.
+    path: ""
+    # Defaults to vault.secretName, then the release name.
+    destinationSecretName: ""
+  # Additional environment variables (list of name/value or valueFrom entries).
+  extraEnv: []
+
+# Additional flags appended to the manager arguments.
+extraArgs: []
