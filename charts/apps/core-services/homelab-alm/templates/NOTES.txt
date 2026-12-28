@@ -1,6 +1,0 @@
-homelab-alm is installed in namespace {{ include "homelab-alm.namespace" . }}.
-
-The operator reads domain values from Vault KV v2 (see the CRDs for vaultPath
-defaults). Check the manager logs if reconciles fail:
-
-  kubectl -n {{ include "homelab-alm.namespace" . }} logs deploy/{{ .Release.Name }}
