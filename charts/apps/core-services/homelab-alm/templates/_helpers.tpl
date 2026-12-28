@@ -15,7 +15,22 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- end -}}
 
 {{- define "homelab-alm.secretName" -}}
-{{- default .Release.Name .Values.vault.secretName -}}
+{{- if .Values.vault.secretName -}}
+{{ .Values.vault.secretName }}
+{{- else if and .Values.vault.staticSecret.enabled .Values.vault.staticSecret.destinationSecretName -}}
+{{ .Values.vault.staticSecret.destinationSecretName }}
+{{- else -}}
+{{ .Release.Name }}
+{{- end -}}
+{{- end -}}
+
+{{- define "homelab-alm.validateVault" -}}
+{{- if and .Values.vault.secretName .Values.vault.staticSecret.enabled -}}
+{{- fail "vault.secretName requires vault.staticSecret.enabled=false (refusing to overwrite a pre-existing Secret with VaultStaticSecret)" -}}
+{{- end -}}
+{{- if and (not .Values.vault.staticSecret.enabled) .Values.vault.secretRef.enabled (not .Values.vault.secretName) -}}
+{{- fail "vault.staticSecret.enabled=false requires vault.secretName when vault.secretRef.enabled=true" -}}
+{{- end -}}
 {{- end -}}
 
 {{- define "homelab-alm.configMapName" -}}
