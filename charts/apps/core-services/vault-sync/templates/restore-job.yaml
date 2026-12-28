@@ -1,0 +1,96 @@
+{{- if .Values.restore.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vault-sync-restore
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: vault-sync-restore
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: vault-sync
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: fetch-op
+          image: {{ .Values.opImage | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "cp /usr/local/bin/op /opt/op/op && chmod 0755 /opt/op/op"]
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: opbin
+              mountPath: /opt/op
+      containers:
+        - name: restore
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "-u", "/app/vault_sync.py"]
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: SYNC_MODE
+              value: restore
+            - name: VAULT_ADDR
+              value: {{ .Values.vault.address | quote }}
+            - name: VAULT_KV_MOUNT
+              value: {{ .Values.vault.kvMount | quote }}
+            - name: OP_CLI_PATH
+              value: /opt/op/op
+            - name: ONEPASSWORD_VAULT
+              value: {{ .Values.sync.onePasswordVault | quote }}
+            - name: SYNC_TAG
+              value: {{ .Values.sync.tag | quote }}
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: HOME
+              value: /tmp
+            - name: OP_SERVICE_ACCOUNT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.envSecret | quote }}
+                  key: token
+            - name: VAULT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.restore.tokenSecretName | quote }}
+                  key: token
+          volumeMounts:
+            - name: script
+              mountPath: /app
+              readOnly: true
+            - name: opbin
+              mountPath: /opt/op
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: script
+          configMap:
+            name: vault-sync-script
+        - name: opbin
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+{{- end }}

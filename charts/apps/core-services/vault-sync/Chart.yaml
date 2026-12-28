@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vault-sync
+description: Mirror Vault KV secrets into 1Password with path-addressed items.
+type: application
+version: 0.1.0

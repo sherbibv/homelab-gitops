@@ -1,0 +1,17 @@
+namespace: core-services
+image: python:3.12-slim
+envSecret: onepassword-sa-token-write
+opImage: 1password/op:2
+vault:
+  address: http://vault.core-services.svc:8200
+  role: vault-sync
+  authMount: kubernetes
+  kvMount: kv
+sync:
+  intervalSeconds: 3600
+  onePasswordVault: homelab
+  tag: vault-sync
+  bootstrapTag: vault-bootstrap
+restore:
+  enabled: false
+  tokenSecretName: vault-restore-token
