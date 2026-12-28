@@ -241,8 +241,8 @@ def template_fields(data, extra_fields=None):
     return fields
 
 
-def upsert_item(title, tag, fields, existing_id=None):
-    template = {"title": title, "category": "SERVER", "tags": [tag], "fields": fields}
+def upsert_item(title, tag, fields, existing_id=None, category="SERVER"):
+    template = {"title": title, "category": category, "tags": [tag], "fields": fields}
     path = write_json_template(template)
     try:
         if existing_id:
@@ -319,7 +319,10 @@ def sync_pass(client, cache):
             log(f"deleted {path} (empty data at v{current_version})")
             continue
         existing = managed.get(path)
-        upsert_item(path, SYNC_TAG, template_fields(data), existing["id"] if existing else None)
+        category = "SERVER"
+        if existing and existing.get("category"):
+            category = existing["category"]
+        upsert_item(path, SYNC_TAG, template_fields(data), existing["id"] if existing else None, category)
         if not existing:
             for item in list_items(SYNC_TAG):
                 if item.get("title") == path:
@@ -416,9 +419,11 @@ def snapshot_config():
     init_file = os.environ.get("VAULT_INIT_FILE", "")
     existing = {}
     existing_id = None
+    existing_category = "SERVER"
     for item in list_items():
         if item.get("title") == BOOTSTRAP_TITLE:
             existing_id = item.get("id")
+            existing_category = item.get("category") or "SERVER"
             full = get_item(existing_id)
             existing = custom_fields(full)
             break
@@ -466,7 +471,7 @@ def snapshot_config():
     if k8s_cfg.get("data"):
         fields["auth_kubernetes_config"] = json.dumps(k8s_cfg["data"], sort_keys=True)
 
-    upsert_item(BOOTSTRAP_TITLE, BOOTSTRAP_TAG, template_fields(None, fields), existing_id)
+    upsert_item(BOOTSTRAP_TITLE, BOOTSTRAP_TAG, template_fields(None, fields), existing_id, existing_category)
     log(f"snapshot-config complete: {len(fields)} fields")
 
 
