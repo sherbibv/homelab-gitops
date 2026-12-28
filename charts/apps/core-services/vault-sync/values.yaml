@@ -1,5 +1,5 @@
 namespace: core-services
-image: python:3.12-slim
+image: python:3.15-slim
 envSecret: onepassword-sa-token-write
 opImage: 1password/op:2
 vault:
