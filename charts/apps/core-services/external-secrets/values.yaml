@@ -5,8 +5,8 @@ external-secrets:
 
 onepassword:
   vault: homelab
-  # Bootstrap Secret created outside Git with the 1Password service account token.
-  secretName: onepassword-sa-token
+  # Bootstrap Secret created outside Git with the read+write 1Password service account token.
+  secretName: onepassword-sa-token-write
   secretNamespace: core-services
   secretKey: token
 
@@ -18,11 +18,3 @@ domains:
   fields:
     homeDomain: homeDomain
     publicDomain: publicDomain
-
-onepasswordWrite:
-  # Separate store/token with edit permission for PushSecret use only.
-  storeName: onepassword-write
-  vault: homelab
-  secretName: onepassword-sa-token-write
-  secretNamespace: core-services
-  secretKey: token
