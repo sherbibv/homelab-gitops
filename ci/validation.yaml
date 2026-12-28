@@ -24,6 +24,12 @@ schema_exceptions:
   - apiVersion: secrets.hashicorp.com/v1beta1
     kind: VaultStaticSecret
     reason: Vault Secrets Operator CRD; installed by the operator wrapper chart.
+  - apiVersion: external-secrets.io/v1
+    kind: ClusterSecretStore
+    reason: External Secrets Operator CRD; installed by the external-secrets wrapper chart.
+  - apiVersion: external-secrets.io/v1
+    kind: ExternalSecret
+    reason: External Secrets Operator CRD; installed by the external-secrets wrapper chart.
   - apiVersion: networking.alm.homelab/v1
     kind: IngressRequest
     reason: Homelab ALM CRD; route requests resolved by the ALM controller.

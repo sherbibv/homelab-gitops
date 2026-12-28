@@ -1,0 +1,20 @@
+namespace: core-services
+
+external-secrets:
+  installCRDs: true
+
+onepassword:
+  vault: Homelab
+  # Bootstrap Secret created outside Git with the 1Password service account token.
+  secretName: onepassword-sa-token
+  secretNamespace: core-services
+  secretKey: token
+
+domains:
+  secretName: homelab-domains
+  item: homelab-domains
+  refreshInterval: 1h
+  # Secret key -> 1Password field label in the item.
+  fields:
+    homeDomain: homeDomain
+    publicDomain: publicDomain
