@@ -345,3 +345,17 @@ allow_deletions:
     namespace: "media-management"
     name: posterizarr
     reason: posterizarr removed.
+
+  # Testing fork chart PR #53/#54: cluster-scoped RBAC names now include namespace.
+  - baseline_commit: "2048a3cfd73e70516403f612811fccc2025b00a9"
+    group: "rbac.authorization.k8s.io"
+    kind: "ClusterRole"
+    namespace: ""
+    name: "homelab-alm-role"
+    reason: "fork chart names cluster-scoped RBAC by namespace."
+  - baseline_commit: "2048a3cfd73e70516403f612811fccc2025b00a9"
+    group: "rbac.authorization.k8s.io"
+    kind: "ClusterRoleBinding"
+    namespace: ""
+    name: "homelab-alm-rolebinding"
+    reason: "fork chart names cluster-scoped RBAC by namespace."
