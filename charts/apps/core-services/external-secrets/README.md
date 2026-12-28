@@ -4,7 +4,7 @@ External Secrets Operator (chart `external-secrets` 3.0.0 from
 `https://charts.external-secrets.io`) plus the homelab 1Password wiring:
 
 - `ClusterSecretStore/onepassword`: 1Password SDK provider, vault from
-  `.Values.onepassword.vault` (`Homelab`), authenticating with the
+  `.Values.onepassword.vault` (`homelab`), authenticating with the
   service-account token Secret `.Values.onepassword.secretName`
   (namespace `.Values.onepassword.secretNamespace`, key `token`).
 - `ExternalSecret/homelab-domains` in `core-services` -> Secret
