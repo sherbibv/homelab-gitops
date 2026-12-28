@@ -4,7 +4,7 @@ external-secrets:
   installCRDs: true
 
 onepassword:
-  vault: Homelab
+  vault: homelab
   # Bootstrap Secret created outside Git with the 1Password service account token.
   secretName: onepassword-sa-token
   secretNamespace: core-services
