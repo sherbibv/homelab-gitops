@@ -351,3 +351,9 @@ allow_deletions:
     namespace: "media-management"
     name: posterizarr
     reason: posterizarr removed.
+  - baseline_commit: "8f815772ca3786b9fec8bf9847ddae73f59cfc25"
+    group: "secrets.hashicorp.com"
+    kind: VaultStaticSecret
+    namespace: "core-services"
+    name: vaultstaticsecret-homelab-alm
+    reason: homelab-alm 1.6.0 reads domains from the ESO-synced homelab-domains Secret; Vault wiring for ALM retired.
