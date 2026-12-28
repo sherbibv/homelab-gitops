@@ -29,6 +29,10 @@ vaultConfig:
   enabled: true
   path: charts/apps/core-services/vault-config
 
+externalSecrets:
+  enabled: true
+  path: charts/apps/core-services/external-secrets
+
 traefik:
   enabled: true
   path: charts/apps/core-services/traefik
