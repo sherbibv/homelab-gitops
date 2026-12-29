@@ -26,14 +26,7 @@ data:
         style: row
         columns: 4
         Media management:
-          style: row
-          columns: 2
-          Media management col 1:
-            header: false
-            style: column
-          Media management col 2:
-            header: false
-            style: column
+          style: column
         Right Column:
           header: false
           style: column
@@ -43,73 +36,80 @@ data:
             style: column
         Network:
           style: column
-
-      Home automation:
-        style: row
-        columns: 4
+        Home automation:
+          style: column
 
   services.yaml: |
     - Main:
         - Media management:
-            - Media management col 1:
-                - Sonarr:
-                    icon: /icons/sonarr.png
-                    href: https://sonarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Series management
-                    widget:
-                      type: sonarr
-                      url: http://sonarr.media-management.svc.cluster.local:8989
-                      key: "{{ "{{HOMEPAGE_VAR_SONARR_KEY}}" }}"
-                - Seerr:
-                    icon: /icons/jellyseerr.png
-                    href: https://seerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Media request service
-                    widget:
-                      type: jellyseerr
-                      url: http://seerr.media-management.svc.cluster.local:5055
-                      key: "{{ "{{HOMEPAGE_VAR_SEERR_KEY}}" }}"
-                - Bazarr:
-                    icon: /icons/bazarr.png
-                    href: https://bazarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Subtitles management
-                    widget:
-                      type: bazarr
-                      url: http://bazarr.media-management.svc.cluster.local:6767
-                      key: "{{ "{{HOMEPAGE_VAR_BAZARR_KEY}}" }}"
-                - Profilarr:
-                    icon: /icons/profilarr.png
-                    href: https://profilarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Media quality profiles engine
-            - Media management col 2:
-                - Radarr:
-                    icon: /icons/radarr.png
-                    href: https://radarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Movies management
-                    widget:
-                      type: radarr
-                      url: http://radarr.media-management.svc.cluster.local:7878
-                      key: "{{ "{{HOMEPAGE_VAR_RADARR_KEY}}" }}"
-                - Autobrr:
-                    icon: /icons/autobrr.png
-                    href: https://autobrr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: RSS torrent grabber
-                    widget:
-                      type: autobrr
-                      url: http://autobrr.media-management.svc.cluster.local:7474
-                      key: "{{ "{{HOMEPAGE_VAR_AUTOBRR_KEY}}" }}"
-                - qui:
-                    icon: /icons/qui.png
-                    href: https://qui.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Torrent client
-                    widget:
-                      type: qui
-                      url: http://qui.media-management.svc.cluster.local:7476
-                      key: "{{ "{{HOMEPAGE_VAR_QUI_KEY}}" }}"
-                      fields: ["leech", "download", "seed", "upload"]
-                - CrossWatch:
-                    icon: /icons/crosswatch.svg
-                    href: https://crosswatch.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                    description: Plex, Jellyfin and Trakt sync
+            - Sonarr:
+                icon: /icons/sonarr.png
+                href: https://sonarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Series management
+                widget:
+                  type: sonarr
+                  url: http://sonarr.media-management.svc.cluster.local:8989
+                  key: "{{ "{{HOMEPAGE_VAR_SONARR_KEY}}" }}"
+            - Seerr:
+                icon: /icons/jellyseerr.png
+                href: https://seerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Media request service
+                widget:
+                  type: jellyseerr
+                  url: http://seerr.media-management.svc.cluster.local:5055
+                  key: "{{ "{{HOMEPAGE_VAR_SEERR_KEY}}" }}"
+            - Bazarr:
+                icon: /icons/bazarr.png
+                href: https://bazarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Subtitles management
+                widget:
+                  type: bazarr
+                  url: http://bazarr.media-management.svc.cluster.local:6767
+                  key: "{{ "{{HOMEPAGE_VAR_BAZARR_KEY}}" }}"
+            - Profilarr:
+                icon: /icons/profilarr.png
+                href: https://profilarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Media quality profiles engine
+            - Radarr:
+                icon: /icons/radarr.png
+                href: https://radarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Movies management
+                widget:
+                  type: radarr
+                  url: http://radarr.media-management.svc.cluster.local:7878
+                  key: "{{ "{{HOMEPAGE_VAR_RADARR_KEY}}" }}"
+            - Autobrr:
+                icon: /icons/autobrr.png
+                href: https://autobrr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: RSS torrent grabber
+                widget:
+                  type: autobrr
+                  url: http://autobrr.media-management.svc.cluster.local:7474
+                  key: "{{ "{{HOMEPAGE_VAR_AUTOBRR_KEY}}" }}"
+            - qui:
+                icon: /icons/qui.png
+                href: https://qui.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Torrent client
+                widget:
+                  type: qui
+                  url: http://qui.media-management.svc.cluster.local:7476
+                  key: "{{ "{{HOMEPAGE_VAR_QUI_KEY}}" }}"
+                  fields:
+                    - leech
+                    - download
+                    - seed
+                    - upload
+            - CrossWatch:
+                icon: /icons/crosswatch.svg
+                href: https://crosswatch.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Plex, Jellyfin and Trakt sync
+            - Maintainerr:
+                icon: /icons/maintainerr.png
+                href: https://maintainerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Media cleanup automation
+                widget:
+                  type: maintainerr
+                  url: http://maintainerr.media-management.svc.cluster.local:6246
         - Right Column:
             - Media:
                 - Plex:
@@ -214,30 +214,30 @@ data:
                 icon: /icons/unifi.png
                 href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
                 description: Unifi console
-    - Home automation:
-        - Home Assistant:
-            icon: /icons/home-assistant-alt.png
-            href: https://home-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Home Assistant home automation
-            widget:
-              type: homeassistant
-              url: http://home-assistant.core-services.svc.cluster.local:8123
-              key: "{{ "{{HOMEPAGE_VAR_HOME_ASSISTANT_KEY}}" }}"
-              custom:
-                - state: sensor.office_pve1_current_consumption
-                  label: Server draw
-                - state: switch.espresso_aplug
-                  label: Espresso
-                - state: input_boolean.espresso_delayed_power_off
-                  label: Espresso DP-o
-        - Frigate:
-            icon: /icons/frigate.png
-            href: https://frigate.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Frigate NVR server
-        - PVE-UPS:
-            icon: /icons/ups.png
-            href: http://10.69.2.13:8080
-            description: UPS dashboard
+        - Home automation:
+            - Home Assistant:
+                icon: /icons/home-assistant-alt.png
+                href: https://home-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Home Assistant home automation
+                widget:
+                  type: homeassistant
+                  url: http://home-assistant.core-services.svc.cluster.local:8123
+                  key: "{{ "{{HOMEPAGE_VAR_HOME_ASSISTANT_KEY}}" }}"
+                  custom:
+                    - state: sensor.office_pve1_current_consumption
+                      label: Server draw
+                    - state: switch.espresso_aplug
+                      label: Espresso
+                    - state: input_boolean.espresso_delayed_power_off
+                      label: Espresso DP-o
+            - Frigate:
+                icon: /icons/frigate.png
+                href: https://frigate.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                description: Frigate NVR server
+            - PVE-UPS:
+                icon: /icons/ups.png
+                href: http://10.69.2.13:8080
+                description: UPS dashboard
 
   widgets.yaml: |
     - resources:
@@ -306,10 +306,4 @@ data:
     []
 
   custom.css: |
-    @media (min-width: 1024px) {
-      div[class*="lg:grid-cols-4"] > div:nth-child(1) {
-        grid-column: span 2 / span 2 !important;
-      }
-    }
-
   custom.js: |
