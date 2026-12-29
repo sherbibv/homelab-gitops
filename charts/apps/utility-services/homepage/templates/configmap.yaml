@@ -70,6 +70,10 @@ data:
             icon: /icons/argo-cd.png
             href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
             description: GitOps deployment
+            widget:
+              type: argocd
+              url: http://argocd-server.core-services.svc.cluster.local
+              key: "{{ "{{HOMEPAGE_VAR_ARGOCD_KEY}}" }}"
         - Vault:
             icon: /icons/vault.png
             href: https://vault.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/ui/

@@ -59,6 +59,7 @@ class ArgocdRouteTest(unittest.TestCase):
         cm = next(x for x in items if x['kind'] == 'ConfigMap'
                   and x['metadata']['name'] == 'argocd-cm')
         self.assertEqual(cm['data']['admin.enabled'], 'false')
+        self.assertEqual(cm['data']['accounts.homepage'], 'apiKey')
         oidc = yaml.safe_load(cm['data']['oidc.config'])
         self.assertEqual(oidc['name'], 'Authentik')
         self.assertEqual(oidc['issuer'], '$argocd-vault:dex.authentik.issuer')
@@ -72,6 +73,7 @@ class ArgocdRouteTest(unittest.TestCase):
                     and x['metadata']['name'] == 'argocd-rbac-cm')
         self.assertIn('g, ArgoCD Admins, role:admin', rbac['data']['policy.csv'])
         self.assertIn('g, ArgoCD Viewers, role:readonly', rbac['data']['policy.csv'])
+        self.assertIn('g, homepage, role:readonly', rbac['data']['policy.csv'])
         vss = next(x for x in items if x['kind'] == 'VaultStaticSecret')
         self.assertEqual(vss['spec']['path'], 'core-services/argocd')
         self.assertEqual(vss['spec']['destination']['name'], 'argocd-vault')

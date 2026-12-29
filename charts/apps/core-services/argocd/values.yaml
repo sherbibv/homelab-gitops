@@ -26,6 +26,8 @@ argo-cd:
     cm:
       # Local username/password login is disabled; use Authentik OIDC.
       admin.enabled: "false"
+      # Dedicated read-only local account for the Homepage dashboard widget (API token only).
+      accounts.homepage: apiKey
       # Set from Vault by the PostSync hook; never hard-code the home domain here.
       url: ""
       # EndpointSlice must stay reconcilable: external targets are selector-less Services.
@@ -104,6 +106,7 @@ argo-cd:
       policy.csv: |
         g, ArgoCD Admins, role:admin
         g, ArgoCD Viewers, role:readonly
+        g, homepage, role:readonly
     secret:
       # Keep the existing argocd-secret; letting the chart create it rotates its keys.
       createSecret: false
