@@ -75,6 +75,26 @@ class HomepageRenderTest(unittest.TestCase):
             "key": "{{HOMEPAGE_VAR_SPEEDTEST_KEY}}",
         })
 
+    def test_argocd_widget_uses_the_readonly_api_token(self):
+        output = subprocess.run(
+            [os.environ.get("HELM", "helm"), "template", "homepage", str(CHART),
+             "--namespace", "utility-services"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        documents = list(yaml.safe_load_all(output))
+        config = next(doc for doc in documents if doc and doc.get("kind") == "ConfigMap"
+                      and doc["metadata"]["name"] == "homepage-services")
+        groups = yaml.safe_load(config["data"]["services.yaml"])
+        tile = next(details for group in groups
+                    for entry in next(iter(group.values()))
+                    if "Argo CD" in entry
+                    for details in [entry["Argo CD"]])
+        self.assertEqual(tile["widget"], {
+            "type": "argocd",
+            "url": "http://argocd-server.core-services.svc.cluster.local",
+            "key": "{{HOMEPAGE_VAR_ARGOCD_KEY}}",
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
