@@ -54,18 +54,6 @@ data:
               url: http://speedtest-tracker.utility-services.svc.cluster.local
               version: 2
               key: "{{ "{{HOMEPAGE_VAR_SPEEDTEST_KEY}}" }}"
-        - NextDNS:
-            icon: /icons/nextdns.png
-            href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
-            description: DNS resolver
-        - CrowdSec:
-            icon: /icons/crowdsec.png
-            href: https://crowdsec.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Behavior detection engine
-        - Unifi:
-            icon: /icons/unifi.png
-            href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Unifi console
         - Argo CD:
             icon: /icons/argo-cd.png
             href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
@@ -86,6 +74,18 @@ data:
             icon: /icons/traefik.png
             href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
             description: Ingress controller
+        - CrowdSec:
+            icon: /icons/crowdsec.png
+            href: https://crowdsec.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Behavior detection engine
+        - NextDNS:
+            icon: /icons/nextdns.png
+            href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
+            description: DNS resolver
+        - Unifi:
+            icon: /icons/unifi.png
+            href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Unifi console
     - Media management:
         - Sonarr:
             icon: /icons/sonarr.png
@@ -111,10 +111,6 @@ data:
               type: jellyseerr
               url: http://seerr.media-management.svc.cluster.local:5055
               key: "{{ "{{HOMEPAGE_VAR_SEERR_KEY}}" }}"
-        - Profilarr:
-            icon: /icons/profilarr.png
-            href: https://profilarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Media quality profiles engine
         - Autobrr:
             icon: /icons/autobrr.png
             href: https://autobrr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
@@ -123,14 +119,6 @@ data:
               type: autobrr
               url: http://autobrr.media-management.svc.cluster.local:7474
               key: "{{ "{{HOMEPAGE_VAR_AUTOBRR_KEY}}" }}"
-        - Bazarr:
-            icon: /icons/bazarr.png
-            href: https://bazarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-            description: Subtitles management
-            widget:
-              type: bazarr
-              url: http://bazarr.media-management.svc.cluster.local:6767
-              key: "{{ "{{HOMEPAGE_VAR_BAZARR_KEY}}" }}"
         - qui:
             icon: /icons/qui.png
             href: https://qui.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
@@ -140,6 +128,18 @@ data:
               url: http://qui.media-management.svc.cluster.local:7476
               key: "{{ "{{HOMEPAGE_VAR_QUI_KEY}}" }}"
               fields: ["leech", "download", "seed", "upload"]
+        - Bazarr:
+            icon: /icons/bazarr.png
+            href: https://bazarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Subtitles management
+            widget:
+              type: bazarr
+              url: http://bazarr.media-management.svc.cluster.local:6767
+              key: "{{ "{{HOMEPAGE_VAR_BAZARR_KEY}}" }}"
+        - Profilarr:
+            icon: /icons/profilarr.png
+            href: https://profilarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+            description: Media quality profiles engine
         - CrossWatch:
             icon: /icons/crosswatch.svg
             href: https://crosswatch.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
