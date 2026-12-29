@@ -1,6 +1,6 @@
 # Vault integration
 
-Keep credentials, tokens, private keys, internal addresses, and domains out of Git. Charts and this document may name a secret, its Vault path, and its key names; secret values belong in the approved secret store.
+Keep credentials, tokens, private keys, and domains out of Git. Charts and this document may name a secret, its Vault path, and its key names; secret values belong in the approved secret store.
 
 This is a metadata-only inventory. Never record secret values, credential output, endpoint addresses, network mappings, account inventories, recovery keys, or recovery-artifact locations here. Recovery, policy administration, audit-device setup, and storage restoration belong in the restricted operator runbook.
 
@@ -42,9 +42,9 @@ All KV items use the `kv` KV-v2 mount. Paths below are the Vault path after the 
 
 ## Rotation, restart, and least exposure
 
-VaultStaticSecret destinations set `destination.transformation.excludeRaw: true`, so VSO does not add its `_raw` blob to the Kubernetes Secret (the CrowdSec DDNS secret uses an explicit transformation with the same setting).
+Chart-managed VaultStaticSecret destinations set `destination.transformation.excludeRaw: true`, so VSO does not add its `_raw` blob to the Kubernetes Secret (the CrowdSec DDNS secret uses an explicit transformation with the same setting). The vendored `homelab-alm` chart's own VaultStaticSecret does not set it.
 
-Secret-consuming Deployments/DaemonSets are listed in `rolloutRestartTargets`; VSO restarts them when Vault data changes. `cert-manager-cloudflare` intentionally has no restart target because cert-manager reads the Secret when issuing. The vendored `homelab-alm` chart manages its own VaultStaticSecret outside these templates.
+Chart-managed secret-consuming Deployments/DaemonSets are listed in `rolloutRestartTargets`; VSO restarts them when Vault data changes. `cert-manager-cloudflare` intentionally has no restart target because cert-manager reads the Secret when issuing. The vendored `homelab-alm` chart manages its own VaultStaticSecret outside these templates and declares no `rolloutRestartTargets`.
 
 Database credentials have one Vault source of truth: Authentik server/worker read `POSTGRES_USER`/`POSTGRES_PASSWORD` from `authentik-postgresql-vault`, and Paperless-ngx maps `PAPERLESS_DBPASS` from `postgres-paperless-ngx-vault`. Changing a database password in Vault only updates Kubernetes env/Secret; rotate the corresponding PostgreSQL role (`ALTER ROLE`) and restart the consumers as part of the same maintenance window.
 

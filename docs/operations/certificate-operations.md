@@ -18,7 +18,7 @@ cert-manager:
     - --certificate-request-minimum-backoff-duration=5m
 ```
 
-The flag is supported by cert-manager >= 1.20 (the chart runs v1.21.3). After a transient ACME failure, cert-manager creates a fresh order after about five minutes and the Certificate becomes Ready.
+The flag is supported by cert-manager >= 1.20 (the chart runs v1.22.0). After a transient ACME failure, cert-manager creates a fresh order after about five minutes and the Certificate becomes Ready.
 
 ## Inspecting and recovering
 

@@ -19,7 +19,7 @@ Argo CD is initially bootstrapped outside this repository and is then self-manag
 
 Core platform components live in `core-services`:
 
-1. cert-manager and the production storage classes.
+1. cert-manager.
 2. Vault, with initialization, unsealing, and data protection handled outside the application charts.
 3. Vault Secrets Operator with Kubernetes authentication.
 4. Traefik and its Cloudflare bootstrap credential.
@@ -33,9 +33,9 @@ Bootstrap credentials, Vault recovery keys, and the Argo CD repository deploy ke
 
 ## Workload scope
 
-Applications are organized into `core-services`, `media-management`, `media-services`, `utility-services`, `home-automation`, and `monitoring` groups. Jellyfin, Plex, Music Assistant, and Frigate run inside the cluster, including the GPU path used for VAAPI transcoding and Frigate detectors.
+Applications are organized into `core-services`, `media-management`, `media-services`, `utility-services`, and `home-automation` groups; a `monitoring` group is defined in `charts/master-app/values.yaml` but disabled. Jellyfin, Plex, Music Assistant, and Frigate run inside the cluster, including the GPU path used for VAAPI transcoding and Frigate detectors.
 
-TVHeadend, UniFi, Termix, Home Assistant, and Proxmox tooling remain outside the cluster because they depend on DVB hardware, network equipment, or the hypervisor. The `external-services` chart publishes them on `<name>.k8s.<homeDomain>`.
+TVHeadend, UniFi, Termix, Home Assistant, Hermes, and Proxmox tooling (PVE and PBS) remain outside the cluster because they depend on DVB hardware, network equipment, or the hypervisor. The `external-services` chart publishes them on `<name>.k8s.<homeDomain>`.
 
 ## GPU access and application privileges
 
