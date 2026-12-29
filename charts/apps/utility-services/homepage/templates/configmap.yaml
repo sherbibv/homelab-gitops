@@ -52,6 +52,8 @@ data:
             widget:
               type: speedtest
               url: http://speedtest-tracker.utility-services.svc.cluster.local
+              version: 2
+              key: "{{ "{{HOMEPAGE_VAR_SPEEDTEST_KEY}}" }}"
         - NextDNS:
             icon: /icons/nextdns.png
             href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
