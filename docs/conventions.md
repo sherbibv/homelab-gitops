@@ -79,7 +79,7 @@ ingress:
   issuerName: letsencrypt-cloudflare
 ```
 
-Charts do not gate on `enabled`. CI enforces one object per file, the key order above, and dependencies declared by wrapper charts.
+Charts do not gate on `enabled`. CI enforces the key order above, dependencies declared by wrapper charts, and separate Deployment and Service files.
 
 `templates/` contains one object per file, or one set of objects that only makes sense together, such as a Deployment and Service, an RBAC pair, or a dashboard middleware, certificate, and route. Files are named after their contents:
 
@@ -93,7 +93,7 @@ Charts do not gate on `enabled`. CI enforces one object per file, the key order 
 | `vault-static-secret.yaml` | `VaultStaticSecret` when the app has secrets |
 | `pv.yaml` + `pvc.yaml` | Storage on `storageClass: manual` |
 
-Two route value shapes are supported: `ingress:` and `host:` plus `secrets:`. Do not migrate between them solely for style.
+Routes use the `ingress:` value shape.
 
 `vaultPath` defaults to `kv/data/domains`.
 

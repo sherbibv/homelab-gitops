@@ -1,4 +1,4 @@
-# Homelab Deployment — Agent Guide
+# Homelab GitOps — Agent Guide
 
 ## Architecture
 
@@ -19,7 +19,7 @@ Follow the existing chart conventions:
 - Configuration changes must use a pod-template checksum annotation for every ConfigMap the workload consumes.
 - `templates/pv.yaml` and `templates/pvc.yaml` use `storageClass: manual` and an appdata path under `/srv/appdata/<namespace>/<service>`.
 - `templates/ingress-request.yaml` and `templates/certificate-request.yaml` use homelab-alm resources; do not create raw Ingresses.
-- Deployments use `replicas: 1`, `revisionHistoryLimit: 1`, explicit image tags, and an explicit rollout strategy.
+- Deployments default to `replicas: 1`, use explicit image tags, and pin `strategy: Recreate` for single-writer workloads.
 - Use block-style YAML for values and handwritten manifests. Do not put credentials in Git.
 
 ## Deleting a group or service
@@ -30,7 +30,7 @@ Follow the existing chart conventions:
 ## Naming and file conventions
 
 - Master group keys are lowerCamelCase (`mediaManagement`, `utilityServices`); the rendered Argo CD Application and namespace use the kebab-case namespace (`media-management`).
-- App-of-apps keys are the application slug (`prowlarr`, `plex-auto-languages`, `paperlessNgx`). Do not wrap applications in a `migrated` or `apps` map.
+- App-of-apps keys are the application slug (`prowlarr`, `plex-auto-languages`, `paperless-ngx`). Do not wrap applications in a `migrated` or `apps` map.
 - Each app has one entry file at `charts/app-of-apps/<group>/templates/<app>.yaml`.
 - Each app chart uses one file per Kubernetes resource: `deployment.yaml`, `service.yaml`, `configmap.yaml`, `pv.yaml`, `pvc.yaml`, `ingress-request.yaml`, and `certificate-request.yaml`.
 - Use `.Release.Name` for Kubernetes resource names. New charts use the `app.kubernetes.io/name` label and selector; do not introduce new `app:` labels.
@@ -43,7 +43,7 @@ Follow the existing chart conventions:
 - Never point a Kubernetes writer at a live data directory. Copy data, preserve ownership, and verify the copy before starting one destination writer.
 - A copied running database is not a consistent backup. Stop the source or use an application-aware backup before cutover.
 - Do not upgrade database or application versions during migration; use current source versions for the first cutover.
-- Keep Vault optional per namespace. `vault.enabled` is false until the Kubernetes auth role and policy exist; enabling it must not overwrite existing secrets.
+- Keep Vault optional per namespace. `vaultAuth.enabled` is false until the Kubernetes auth role and policy exist; enabling it must not overwrite existing secrets.
 - Preserve GPU, media, and NVR device assignments unless a separately reviewed change explicitly moves them.
 
 ## Validation

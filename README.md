@@ -22,7 +22,7 @@ Applications track `release`. Make changes on `main`; CI validates the change an
 
 ## Safety
 
-- Keep credentials, private keys, internal addresses, domains, and recovery material out of Git.
+- Keep credentials, private keys, domains, external endpoint addresses, and recovery material out of Git. Internal LAN ranges and private CA bundles live in the platform charts; review them before sharing the repository.
 - Do not start a second writer against live application data. Verify backups or copied data before cutover.
 - Follow the service-removal order and ownership checks in `AGENTS.md`.
 

@@ -26,7 +26,7 @@ The `EndpointSlice` allows the selector-less Service to resolve; Kubernetes does
    - Set `serverName` when the backend is reached by IP and requires TLS SNI/hostname verification (for example a Proxmox/PBS endpoint).
    - `insecure: true` skips backend certificate verification and should be limited to appliances that cannot present a trusted certificate.
 2. Write its address to Vault using a least-privilege operator workflow. Updating the target map replaces the whole key set.
-3. If a backend uses a private CA, provide its CA bundle through `backendCAs` from an environment-specific overlay or Secret-backed mechanism; do not commit real CA trust material to a public repository.
+3. If a backend uses a private CA, provide its CA bundle through `backendCAs` from an environment-specific overlay or Secret-backed mechanism, and review it before sharing the repository.
 4. Merge to `main` and let CI promote the validated revision to `release`; VSO reconciles the changed keys within 30 seconds.
 
 No reconciler restart is required; it re-reads the mounted Secret on every pass.

@@ -8,7 +8,7 @@ The dashboard is enabled by `dashboardEnabled` on `dashboardSubdomain` and restr
 
 ## Access controls and CrowdSec
 
-- `allowList.localRanges` controls client ranges for internal-only and Cloudflare-or-LAN routes; keep the ranges in environment-specific values and avoid committing real internal ranges to a public repository.
+- `allowList.localRanges` controls client ranges for internal-only and Cloudflare-or-LAN routes; review the ranges before sharing the repository.
 - The CrowdSec bouncer key is injected by Vault Agent from `kv/data/core-services/crowdsec` key `BOUNCER_KEY_traefik`; application secrets stay out of Git.
 - `middleware-security-headers` and `middleware-traffic-guard` implement security headers and rate limiting; review them with any route or middleware change.
 - The HTTP entrypoint only redirects to HTTPS. Keep the internal dashboard entrypoint off the Service.
