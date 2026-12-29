@@ -58,22 +58,18 @@ class HomepageRenderTest(unittest.TestCase):
 
     def test_main_layout_topology_and_order(self):
         groups = yaml.safe_load(render_homepage_config()["data"]["services.yaml"])
-        self.assertEqual(group_names(groups), ["Main", "Home automation"])
+        self.assertEqual(group_names(groups), ["Main"])
 
         main = entries_of(groups[0])
-        self.assertEqual(group_names(main), ["Media management", "Right Column", "Network"])
-
-        media_mgmt = entries_of(main[0])
-        self.assertEqual(group_names(media_mgmt),
-                         ["Media management col 1", "Media management col 2"])
+        self.assertEqual(group_names(main),
+                         ["Media management", "Right Column", "Network", "Home automation"])
 
         def service_names(group_list):
             return [next(iter(entry)) for entry in group_list]
 
-        self.assertEqual(service_names(entries_of(media_mgmt[0])),
-                         ["Sonarr", "Seerr", "Bazarr", "Profilarr"])
-        self.assertEqual(service_names(entries_of(media_mgmt[1])),
-                         ["Radarr", "Autobrr", "qui", "CrossWatch"])
+        self.assertEqual(service_names(entries_of(main[0])),
+                         ["Sonarr", "Seerr", "Bazarr", "Profilarr", "Radarr",
+                          "Autobrr", "qui", "CrossWatch", "Maintainerr"])
 
         right = entries_of(main[1])
         self.assertEqual(group_names(right), ["Media", "Tools"])
@@ -86,34 +82,35 @@ class HomepageRenderTest(unittest.TestCase):
                          ["Uptime Kuma", "Speedtest", "Argo CD", "Vault", "Authentik",
                           "Traefik", "CrowdSec", "NextDNS", "Unifi"])
 
-        self.assertEqual(service_names(entries_of(groups[1])),
+        self.assertEqual(service_names(entries_of(main[3])),
                          ["Home Assistant", "Frigate", "PVE-UPS"])
 
     def test_layout_settings_and_custom_css(self):
         config = render_homepage_config()
         settings = yaml.safe_load(config["data"]["settings.yaml"])
+        self.assertEqual(list(settings["layout"]), ["Main"])
         main = settings["layout"]["Main"]
         self.assertEqual(main["style"], "row")
         self.assertEqual(main["columns"], 4)
         self.assertIs(main["header"], False)
-        media_mgmt = main["Media management"]
-        self.assertEqual(media_mgmt["style"], "row")
-        self.assertEqual(media_mgmt["columns"], 2)
-        self.assertEqual(media_mgmt["Media management col 1"],
-                         {"header": False, "style": "column"})
-        self.assertEqual(media_mgmt["Media management col 2"],
-                         {"header": False, "style": "column"})
+        self.assertEqual(main["Media management"], {"style": "column"})
         right = main["Right Column"]
         self.assertEqual(right["style"], "column")
         self.assertEqual(right["Tools"], {"style": "column"})
         self.assertEqual(right["Media"], {"style": "column"})
         self.assertEqual(main["Network"], {"style": "column"})
-        self.assertEqual(settings["layout"]["Home automation"],
-                         {"style": "row", "columns": 4})
+        self.assertEqual(main["Home automation"], {"style": "column"})
 
-        css = config["data"]["custom.css"]
-        self.assertIn('div[class*="lg:grid-cols-4"] > div:nth-child(1)', css)
-        self.assertIn("grid-column: span 2 / span 2 !important;", css)
+        # Even 25% columns come from the 4-column grid, so no custom width CSS is needed.
+        self.assertEqual(config["data"]["custom.css"], "")
+
+    def test_maintainerr_widget_uses_the_storage_metrics_endpoint(self):
+        groups = yaml.safe_load(render_homepage_config()["data"]["services.yaml"])
+        tile = dict(iter_services(groups))["Maintainerr"]
+        self.assertEqual(tile["widget"], {
+            "type": "maintainerr",
+            "url": "http://maintainerr.media-management.svc.cluster.local:6246",
+        })
 
     def test_uptime_kuma_widget_targets_the_published_status_page(self):
         groups = yaml.safe_load(render_homepage_config()["data"]["services.yaml"])
