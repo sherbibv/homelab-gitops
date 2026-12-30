@@ -24,7 +24,7 @@ data:
       Main:
         header: false
         style: row
-        columns: 4
+        columns: 3
         Media management:
           style: column
         Right Column:
@@ -34,10 +34,13 @@ data:
             style: column
           Media:
             style: column
-        Network:
+        Network Column:
+          header: false
           style: column
-        Home automation:
-          style: column
+          Network:
+            style: column
+          Home automation:
+            style: column
 
   services.yaml: |
     - Main:
@@ -164,80 +167,85 @@ data:
                     icon: /icons/hermes.png
                     href: https://hermes.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
                     description: Agentic hermes
-        - Network:
-            - Uptime Kuma:
-                icon: /icons/uptime-kuma.png
-                href: https://uptime.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Service monitoring
-                widget:
-                  type: uptimekuma
-                  url: http://uptime-kuma.utility-services.svc.cluster.local:3001
-                  slug: homelab
-            - Speedtest:
-                icon: /icons/speedtest-tracker.png
-                href: https://speedtest.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Speedtest results
-                widget:
-                  type: speedtest
-                  url: http://speedtest-tracker.utility-services.svc.cluster.local
-                  version: 2
-                  key: "{{ "{{HOMEPAGE_VAR_SPEEDTEST_KEY}}" }}"
-            - Argo CD:
-                icon: /icons/argo-cd.png
-                href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: GitOps deployment
-                widget:
-                  type: argocd
-                  url: http://argocd-server.core-services.svc.cluster.local
-                  key: "{{ "{{HOMEPAGE_VAR_ARGOCD_KEY}}" }}"
-            - Vault:
-                icon: /icons/vault.png
-                href: https://vault.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/ui/
-                description: Secrets management
-            - Authentik:
-                icon: /icons/authentik.png
-                href: https://auth.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Identity provider
-            - Traefik:
-                icon: /icons/traefik.png
-                href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
-                description: Ingress controller
-            - CrowdSec:
-                icon: /icons/crowdsec.png
-                href: https://crowdsec.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Behavior detection engine
-            - NextDNS:
-                icon: /icons/nextdns.png
-                href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
-                description: DNS resolver
-            - Unifi:
-                icon: /icons/unifi.png
-                href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Unifi console
-        - Home automation:
-            - Home Assistant:
-                icon: /icons/home-assistant-alt.png
-                href: https://home-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Home Assistant home automation
-                widget:
-                  type: homeassistant
-                  url: http://home-assistant.core-services.svc.cluster.local:8123
-                  key: "{{ "{{HOMEPAGE_VAR_HOME_ASSISTANT_KEY}}" }}"
-                  custom:
-                    - state: sensor.office_pve1_current_consumption
-                      label: Server draw
-                    - state: switch.espresso_aplug
-                      label: Espresso
-                    - state: input_boolean.espresso_delayed_power_off
-                      label: Espresso DP-o
-            - Frigate:
-                icon: /icons/frigate.png
-                href: https://frigate.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-                description: Frigate NVR server
-            - PVE-UPS:
-                icon: /icons/ups.png
-                href: http://10.69.2.13:8080
-                description: UPS dashboard
+        - Network Column:
+            - Network:
+                - Uptime Kuma:
+                    icon: /icons/uptime-kuma.png
+                    href: https://uptime.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Service monitoring
+                    widget:
+                      type: uptimekuma
+                      url: http://uptime-kuma.utility-services.svc.cluster.local:3001
+                      slug: homelab
+                - Speedtest:
+                    icon: /icons/speedtest-tracker.png
+                    href: https://speedtest.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Speedtest results
+                    widget:
+                      type: speedtest
+                      url: http://speedtest-tracker.utility-services.svc.cluster.local
+                      version: 2
+                      key: "{{ "{{HOMEPAGE_VAR_SPEEDTEST_KEY}}" }}"
+                - Argo CD:
+                    icon: /icons/argo-cd.png
+                    href: https://argocd.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: GitOps deployment
+                    widget:
+                      type: argocd
+                      url: http://argocd-server.core-services.svc.cluster.local
+                      key: "{{ "{{HOMEPAGE_VAR_ARGOCD_KEY}}" }}"
+                - Vault:
+                    icon: /icons/vault.png
+                    href: https://vault.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/ui/
+                    description: Secrets management
+                - Authentik:
+                    icon: /icons/authentik.png
+                    href: https://auth.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Identity provider
+                - Traefik:
+                    icon: /icons/traefik.png
+                    href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
+                    description: Ingress controller
+                - CrowdSec:
+                    icon: /icons/crowdsec.png
+                    href: https://crowdsec.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Behavior detection engine
+                - NextDNS:
+                    icon: /icons/nextdns.png
+                    href: https://my.nextdns.io/{{ "{{HOMEPAGE_VAR_NEXTDNS_ID}}" }}
+                    description: DNS resolver
+                - Unifi:
+                    icon: /icons/unifi.png
+                    href: https://unifi.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Unifi console
+                - Cloudflare:
+                    icon: /icons/cloudflare.png
+                    href: https://dash.cloudflare.com
+                    description: DNS & CDN management
+            - Home automation:
+                - Home Assistant:
+                    icon: /icons/home-assistant-alt.png
+                    href: https://home-assistant.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Home Assistant home automation
+                    widget:
+                      type: homeassistant
+                      url: http://home-assistant.core-services.svc.cluster.local:8123
+                      key: "{{ "{{HOMEPAGE_VAR_HOME_ASSISTANT_KEY}}" }}"
+                      custom:
+                        - state: sensor.office_pve1_current_consumption
+                          label: Server draw
+                        - state: switch.espresso_aplug
+                          label: Espresso
+                        - state: input_boolean.espresso_delayed_power_off
+                          label: Espresso DP-o
+                - Frigate:
+                    icon: /icons/frigate.png
+                    href: https://frigate.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
+                    description: Frigate NVR server
+                - PVE-UPS:
+                    icon: /icons/ups.png
+                    href: http://10.69.2.13:8080
+                    description: UPS dashboard
 
   widgets.yaml: |
     - resources:
@@ -257,9 +265,6 @@ data:
         - /r/serfhosted:
             - icon: /icons/reddit.png
               href: https://www.reddit.com/r/selfhosted/
-        - NanoKVM:
-            - icon: /icons/pikvm-light.png
-              href: http://10.69.1.3
         - pve-1:
             - icon: /icons/proxmox.png
               href: https://proxmox.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
@@ -273,9 +278,6 @@ data:
         - Tautilli:
             - icon: /icons/tautulli.png
               href: https://tautulli.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-        - Maintainerr:
-            - icon: /icons/maintainerr.png
-              href: https://maintainerr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
         - Prowlarr:
             - icon: /icons/prowlarr.png
               href: https://prowlarr.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
@@ -285,16 +287,6 @@ data:
         - Pairdrop:
             - icon: /icons/pairdrop.png
               href: https://pairdrop.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}
-    - Network:
-        - Cloudflare:
-            - icon: /icons/cloudflare.png
-              href: https://dash.cloudflare.com
-        - Traefik:
-            - icon: /icons/traefik.png
-              href: https://traefik-dashboard.{{ "{{HOMEPAGE_VAR_CLUSTER_DOMAIN}}" }}/
-        - Authentik:
-            - icon: /icons/authentik.png
-              href: https://authentik.{{ "{{HOMEPAGE_VAR_PUBLIC_DOMAIN}}" }}
 
   kubernetes.yaml: |
     mode: cluster

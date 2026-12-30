@@ -62,7 +62,7 @@ class HomepageRenderTest(unittest.TestCase):
 
         main = entries_of(groups[0])
         self.assertEqual(group_names(main),
-                         ["Media management", "Right Column", "Network", "Home automation"])
+                         ["Media management", "Right Column", "Network Column"])
 
         def service_names(group_list):
             return [next(iter(entry)) for entry in group_list]
@@ -78,11 +78,12 @@ class HomepageRenderTest(unittest.TestCase):
         self.assertEqual(service_names(entries_of(right[1])),
                          ["Paperless-ngx", "Scrutiny", "ChangeDetection", "Hermes agent"])
 
-        self.assertEqual(service_names(entries_of(main[2])),
+        network_col = entries_of(main[2])
+        self.assertEqual(group_names(network_col), ["Network", "Home automation"])
+        self.assertEqual(service_names(entries_of(network_col[0])),
                          ["Uptime Kuma", "Speedtest", "Argo CD", "Vault", "Authentik",
-                          "Traefik", "CrowdSec", "NextDNS", "Unifi"])
-
-        self.assertEqual(service_names(entries_of(main[3])),
+                          "Traefik", "CrowdSec", "NextDNS", "Unifi", "Cloudflare"])
+        self.assertEqual(service_names(entries_of(network_col[1])),
                          ["Home Assistant", "Frigate", "PVE-UPS"])
 
     def test_layout_settings_and_custom_css(self):
@@ -91,18 +92,34 @@ class HomepageRenderTest(unittest.TestCase):
         self.assertEqual(list(settings["layout"]), ["Main"])
         main = settings["layout"]["Main"]
         self.assertEqual(main["style"], "row")
-        self.assertEqual(main["columns"], 4)
+        self.assertEqual(main["columns"], 3)
         self.assertIs(main["header"], False)
         self.assertEqual(main["Media management"], {"style": "column"})
         right = main["Right Column"]
         self.assertEqual(right["style"], "column")
         self.assertEqual(right["Tools"], {"style": "column"})
         self.assertEqual(right["Media"], {"style": "column"})
-        self.assertEqual(main["Network"], {"style": "column"})
-        self.assertEqual(main["Home automation"], {"style": "column"})
+        network_col = main["Network Column"]
+        self.assertEqual(network_col["header"], False)
+        self.assertEqual(network_col["style"], "column")
+        self.assertEqual(network_col["Network"], {"style": "column"})
+        self.assertEqual(network_col["Home automation"], {"style": "column"})
 
-        # Even 25% columns come from the 4-column grid, so no custom width CSS is needed.
+        # Even 1/3 columns come from the 3-column grid, so no custom width CSS is needed.
         self.assertEqual(config["data"]["custom.css"], "")
+
+    def test_bookmarks_trimmed_to_developer_and_apps(self):
+        config = render_homepage_config()
+        bookmarks = yaml.safe_load(config["data"]["bookmarks.yaml"])
+        self.assertEqual(group_names(bookmarks), ["Developer", "Apps"])
+
+        def bookmark_names(group):
+            return [next(iter(entry)) for entry in next(iter(group.values()))]
+
+        self.assertEqual(bookmark_names(bookmarks[0]),
+                         ["Github", "/r/serfhosted", "pve-1", "pbs-1", "tteck Scripts"])
+        self.assertEqual(bookmark_names(bookmarks[1]),
+                         ["Tautilli", "Prowlarr", "Filebrowser", "Pairdrop"])
 
     def test_maintainerr_widget_uses_the_storage_metrics_endpoint(self):
         groups = yaml.safe_load(render_homepage_config()["data"]["services.yaml"])
